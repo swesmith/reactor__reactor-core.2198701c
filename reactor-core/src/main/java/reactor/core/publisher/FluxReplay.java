@@ -568,105 +568,105 @@ final class FluxReplay<T> extends ConnectableFlux<T>
 			done = true;
 		}
 
-		void replayNormal(ReplaySubscription<T> rs) {
-			int missed = 1;
+  void replayNormal(ReplaySubscription<T> rs) {
+  	int missed = 1;
 
-			final Subscriber<? super T> a = rs.actual();
-			final int n = batchSize;
+  	final Subscriber<? super T> a = rs.actual();
+  	final int n = batchSize;
 
-			for (; ; ) {
+  	for (; ; ) {
 
-				long r = rs.requested();
-				long e = 0L;
+  		long r = rs.requested();
+  		long e = 0L;
 
-				Object[] node = (Object[]) rs.node();
-				if (node == null) {
-					node = head;
-				}
-				int tailIndex = rs.tailIndex();
-				int index = rs.index();
+  		Object[] node = (Object[]) rs.node();
+  		if (node == null) {
+  			node = head;
+  		}
+  		int tailIndex = rs.tailIndex();
+  		int index = rs.index();
 
-				while (e != r) {
-					if (rs.isCancelled()) {
-						rs.node(null);
-						return;
-					}
+  		while (e != r) {
+  			if (rs.isCancelled()) {
+  				rs.node(null);
+  				return;
+  			}
 
-					boolean d = done;
-					boolean empty = index == size;
+  			boolean d = done;
+  			boolean empty = index == size;
 
-					if (d && empty) {
-						rs.node(null);
-						Throwable ex = error;
-						if (ex != null) {
-							a.onError(ex);
-						}
-						else {
-							a.onComplete();
-						}
-						return;
-					}
+  			if (d && empty) {
+  				rs.node(null);
+  				Throwable ex = error;
+  				if (ex != null) {
+  					a.onError(ex);
+  				}
+  				else {
+  					a.onComplete();
+  				}
+  				return;
+  			}
 
-					if (empty) {
-						break;
-					}
+  			if (empty) {
+  				break;
+  			}
 
-					if (tailIndex == n) {
-						node = (Object[]) node[tailIndex];
-						tailIndex = 0;
-					}
+  			if (tailIndex == n) {
+  				node = (Object[]) node[tailIndex];
+  				tailIndex = 0;
+  			}
 
-					@SuppressWarnings("unchecked") T v = (T) node[tailIndex];
+  			@SuppressWarnings("unchecked") T v = (T) node[tailIndex];
 
-					a.onNext(v);
+  			a.onNext(v);
 
-					e++;
-					tailIndex++;
-					index++;
+  			e++;
+  			tailIndex++;
+  			index++;
 
-					if (index % indexUpdateLimit == 0) {
-						rs.requestMore(index);
-					}
-				}
+  			if (index % indexUpdateLimit == 0) {
+  				rs.requestMore(index);
+  			}
+  		}
 
-				if (e == r) {
-					if (rs.isCancelled()) {
-						rs.node(null);
-						return;
-					}
+  		if (e == r) {
+  			if (rs.isCancelled()) {
+  				rs.node(null);
+  				return;
+  			}
 
-					boolean d = done;
-					boolean empty = index == size;
+  			boolean d = done;
+  			boolean empty = index == size;
 
-					if (d && empty) {
-						rs.node(null);
-						Throwable ex = error;
-						if (ex != null) {
-							a.onError(ex);
-						}
-						else {
-							a.onComplete();
-						}
-						return;
-					}
-				}
+  			if (d || empty) {
+  				rs.node(null);
+  				Throwable ex = error;
+  				if (ex != null) {
+  					a.onError(ex);
+  				}
+  				else {
+  					a.onComplete();
+  				}
+  				return;
+  			}
+  		}
 
-				if (e != 0L) {
-					if (r != Long.MAX_VALUE) {
-						rs.produced(e);
-					}
-				}
+  		if (e != 0L) {
+  			if (r != Long.MAX_VALUE) {
+  				rs.produced(e);
+  			}
+  		}
 
-				rs.index(index);
-				rs.tailIndex(tailIndex);
-				rs.node(node);
+  		rs.index(index);
+  		rs.tailIndex(tailIndex);
+  		rs.node(node);
 
-				missed = rs.leave(missed);
-				if (missed == 0) {
-					break;
-				}
-			}
-		}
+  		missed = rs.leave(missed);
+  		if (missed == 0) {
+  			break;
+  		}
+  	}
+  }
 
 		void replayFused(ReplaySubscription<T> rs) {
 			int missed = 1;
