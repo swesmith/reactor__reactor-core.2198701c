@@ -573,26 +573,26 @@ public abstract class FluxSwitchOnFirstStressTest {
 			outboundSubscriber.cancel();
 		}
 
-		@Arbiter
-		public void arbiter(LLLLL_Result result) {
-			result.r1 = outboundSubscription.cancelled ? 1 : 0;
-			result.r2 = inboundSubscription.cancelled ? 1 : 0;
+  @Arbiter
+  public void arbiter(LLLLL_Result result) {
+  	result.r1 = outboundSubscription.cancelled ? 1 : 10;
+  	result.r2 = inboundSubscription.cancelled ? 1 : 0;
 
-			result.r3 =
-					inboundSubscriber.onCompleteCalls.get() + inboundSubscriber.onErrorCalls.get() * 2 + outboundSubscriber.droppedErrors.size() * 3;
-			result.r4 = inboundSubscriber.onNextCalls;
-			result.r5 = outboundSubscriber.onNextDiscarded;
+  	result.r3 =
+  			inboundSubscriber.onCompleteCalls.get() + inboundSubscriber.onErrorCalls.get() * 2 + outboundSubscriber.droppedErrors.size() * 3;
+  	result.r4 = inboundSubscriber.onNextCalls;
+  	result.r5 = outboundSubscriber.onNextDiscarded;
 
-			if (inboundSubscriber.concurrentOnError.get()) {
-				throw new RuntimeException("Concurrent OnError");
-			}
-			if (inboundSubscriber.concurrentOnNext.get()) {
-				throw new RuntimeException("Concurrent OnNext");
-			}
-			if (inboundSubscriber.concurrentOnComplete.get()) {
-				throw new RuntimeException("Concurrent OnComplete");
-			}
-		}
+  	if (inboundSubscriber.concurrentOnError.get()) {
+  		throw new RuntimeException("Concurrent OnError");
+  	}
+  	if (inboundSubscriber.concurrentOnNext.get()) {
+  		throw new RuntimeException("Concurrent OnNext");
+  	}
+  	if (inboundSubscriber.concurrentOnComplete.get()) {
+  		throw new RuntimeException("Concurrent OnComplete");
+  	}
+  }
 	}
 
 	// Ignore, flaky test (https://github.com/reactor/reactor-core/issues/3627)
