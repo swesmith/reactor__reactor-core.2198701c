@@ -370,20 +370,20 @@ final class SinkManyEmitterProcessor<T> extends Flux<T> implements InternalManyS
 		return prefetch;
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.PARENT) return s;
-		if (key == Attr.BUFFERED) return getPending();
-		if (key == Attr.CANCELLED) return isCancelled();
-		if (key == Attr.PREFETCH) return getPrefetch();
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key == Attr.PARENT) return s;
+ 	if (Attr.BUFFERED == key) return getPending();
+ 	if (key == Attr.CANCELLED) return isCancelled();
+ 	if (key == Attr.PREFETCH) return getPrefetch();
 
-		if (key == Attr.TERMINATED) return isTerminated();
-		if (key == Attr.ERROR) return getError();
-		if (key == Attr.CAPACITY) return getPrefetch();
-		if (key == InternalProducerAttr.INSTANCE) return true;
+ 	if (key == Attr.TERMINATED) return isTerminated();
+ 	if (key == Attr.ERROR) return getError();
+ 	if (key == Attr.CAPACITY) return getPrefetch();
+ 	if (key == InternalProducerAttr.INSTANCE) return true;
 
-		return null;
-	}
+ 	return null;
+ }
 
 	void drain() {
 		if (WIP.getAndIncrement(this) != 0) {
