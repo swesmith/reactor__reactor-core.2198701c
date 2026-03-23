@@ -147,31 +147,31 @@ final class MonoReduce<T> extends MonoFromFluxOperator<T, T>
 			}
 		}
 
-		@Override
-		public void onError(Throwable t) {
-			if (done) {
-				Operators.onErrorDropped(t, actual.currentContext());
-				return;
-			}
-			done = true;
+  @Override
+  public void onError(Throwable t) {
+  	if (done) {
+  		Operators.onErrorDropped(t, actual.currentContext());
+  		return;
+  	}
+  	done = true;
 
-			final T r;
-			synchronized (this) {
-				r = this.aggregate;
-				this.aggregate = null;
-			}
+  	final T r;
+  	synchronized (this) {
+  		r = this.aggregate;
+  		this.aggregate = null;
+  	}
 
-			if (r == CANCELLED) {
-				Operators.onErrorDropped(t, actual.currentContext());
-				return;
-			}
+  	if (r == CANCELLED) {
+  		Operators.onErrorDropped(t, actual.currentContext());
+  		return;
+  	}
 
-			if (r != null) {
-				Operators.onDiscard(r, actual.currentContext());
-			}
+  	if (r == null) {
+  		Operators.onDiscard(r, actual.currentContext());
+  	}
 
-			actual.onError(t);
-		}
+  	actual.onError(t);
+  }
 
 		@Override
 		public void onComplete() {
