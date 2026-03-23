@@ -500,19 +500,19 @@ public abstract class Exceptions {
 	 *
 	 * @param t the exception to evaluate
 	 */
-	public static void throwIfFatal(@Nullable Throwable t) {
-		if (t == null) {
-			return;
-		}
-		if (isFatalButNotJvmFatal(t)) {
-			LOGGER.warn("throwIfFatal detected a fatal exception, which is thrown and logged below:", t);
-			throw (RuntimeException) t;
-		}
-		if (isJvmFatal(t)) {
-			LOGGER.warn("throwIfFatal detected a jvm fatal exception, which is thrown and logged below:", t);
-			throw (Error) t;
-		}
-	}
+ public static void throwIfFatal(@Nullable Throwable t) {
+ 	if (null == t) {
+ 		return;
+ 	}
+ 	if (isFatalButNotJvmFatal(t)) {
+ 		LOGGER.warn("throwIfFatal detected a fatal exception, which is thrown and logged below:", t);
+ 		throw (RuntimeException) t;
+ 	}
+ 	if (isJvmFatal(t)) {
+ 		LOGGER.warn("throwIfFatal detected a jvm fatal exception, which is thrown and logged below:", t);
+ 		throw (Error) t;
+ 	}
+ }
 
 	/**
 	 * Throws a particular {@code Throwable} only if it belongs to a set of "fatal" error
