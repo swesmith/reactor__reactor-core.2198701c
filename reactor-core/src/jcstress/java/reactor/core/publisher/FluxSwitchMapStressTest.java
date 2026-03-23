@@ -366,15 +366,15 @@ public abstract class FluxSwitchMapStressTest {
 			}
 		}
 
-		@Arbiter
-		public void arbiter(JI_Result r) {
-			r.r1 = stressSubscriber.onNextCalls.get() + switchMapMain.requested;
-			r.r2 = stressSubscriber.onCompleteCalls.get();
+  @Arbiter
+  public void arbiter(JI_Result r) {
+  	r.r1 = stressSubscriber.onNextCalls.get() + switchMapMain.requested;
+  	r.r2 = stressSubscriber.onCompleteCalls.get();
 
-			if (r.r1 < 200 || r.r2 == 0) {
-				throw new IllegalStateException(r + " " + fastLogger);
-			}
-		}
+  	if (r.r1 < 200 || r.r2 == 0) {
+  		throw new IllegalStateException(r + "" + fastLogger);
+  	}
+  }
 	}
 
 	@JCStressTest
