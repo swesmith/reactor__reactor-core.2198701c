@@ -1,0 +1,27 @@
+diff a/reactor-core/src/main/java/reactor/core/publisher/FluxFirstWithSignal.java b/reactor-core/src/main/java/reactor/core/publisher/FluxFirstWithSignal.java	(rejected hunks)
+@@ -343,15 +343,15 @@
+ 			}
+ 		}
+ 
+-		@Override
+-		public void onComplete() {
+-			if (won) {
+-				actual.onComplete();
+-			}
+-			else if (parent.tryWin(index)) {
+-				won = true;
+-				actual.onComplete();
+-			}
+-		}
++  @Override
++  public void onComplete() {
++  	if (won) {
++  		actual.onComplete();
++  	}
++  	else 
++  		won = true;
++  		actual.onComplete();
++	
++  }
+ 	}
+ }

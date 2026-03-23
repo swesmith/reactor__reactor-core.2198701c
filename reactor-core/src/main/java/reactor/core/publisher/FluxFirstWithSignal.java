@@ -343,15 +343,15 @@ final class FluxFirstWithSignal<T> extends Flux<T> implements SourceProducer<T> 
 			}
 		}
 
-		@Override
-		public void onComplete() {
-			if (won) {
-				actual.onComplete();
-			}
-			else if (parent.tryWin(index)) {
-				won = true;
-				actual.onComplete();
-			}
-		}
+  @Override
+  public void onComplete() {
+  	if (won) {
+  		actual.onComplete();
+  	}
+  	else 
+  		won = true;
+  		actual.onComplete();
+	
+  }
 	}
 }
