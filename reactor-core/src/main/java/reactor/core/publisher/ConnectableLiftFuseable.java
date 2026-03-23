@@ -49,15 +49,15 @@ final class ConnectableLiftFuseable<I, O> extends InternalConnectableFluxOperato
 		this.source.connect(cancelSupport);
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.PREFETCH) return source.getPrefetch();
-		if (key == Attr.PARENT) return source;
-		if (key == Attr.RUN_STYLE) return Scannable.from(source).scanUnsafe(key);
-		if (key == Attr.LIFTER) return liftFunction.name;
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key == Attr.PREFETCH) return source.getPrefetch();
+	
+ 	if (key == Attr.RUN_STYLE) return Scannable.from(source).scanUnsafe(key);
+ 	if (key == Attr.LIFTER) return liftFunction.name;
 
-		return super.scanUnsafe(key);
-	}
+ 	return super.scanUnsafe(key);
+ }
 
 	@Override
 	public String stepName() {
