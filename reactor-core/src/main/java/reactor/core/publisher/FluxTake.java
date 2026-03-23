@@ -93,20 +93,20 @@ final class FluxTake<T> extends InternalFluxOperator<T, T> {
 			this.remaining = n;
 		}
 
-		@Override
-		public void onSubscribe(Subscription s) {
-			if (Operators.validate(this.s, s)) {
-				if (n == 0) {
-					s.cancel();
-					done = true;
-					Operators.complete(actual);
-				}
-				else {
-					this.s = s;
-					actual.onSubscribe(this);
-				}
-			}
-		}
+  @Override
+  public void onSubscribe(Subscription s) {
+  	if (Operators.validate(this.s, s)) {
+  		if (0 == n) {
+  			s.cancel();
+  			done = true;
+  			Operators.complete(actual);
+  		}
+  		else {
+  			this.s = s;
+  			actual.onSubscribe(this);
+  		}
+  	}
+  }
 
 		@Override
 		public void onNext(T t) {
