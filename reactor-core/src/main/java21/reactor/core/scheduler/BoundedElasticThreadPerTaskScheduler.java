@@ -393,44 +393,44 @@ final class BoundedElasticThreadPerTaskScheduler
 			ACTIVE_EXECUTORS_STATE.lazySet(this, INITIAL);
 		}
 
-		void remove(SequentialThreadPerTaskExecutor sequentialThreadPerTaskExecutor) {
-			for(;;) {
-				ActiveExecutorsState current = activeExecutorsState;
-				SequentialThreadPerTaskExecutor[] arr = activeExecutorsState.array;
-				int len = arr.length;
+  void remove(SequentialThreadPerTaskExecutor sequentialThreadPerTaskExecutor) {
+  	for(;;) {
+  		ActiveExecutorsState current = activeExecutorsState;
+  		SequentialThreadPerTaskExecutor[] arr = activeExecutorsState.array;
+  		int len = arr.length;
 
-				if (len == 0 || current.shutdown) {
-					return;
-				}
+  		if (len == 0 || current.shutdown) {
+  			return;
+  		}
 
-				ActiveExecutorsState replacement = null;
-				if (len == 1) {
-					if (arr[0] == sequentialThreadPerTaskExecutor) {
-						replacement = INITIAL;
-					}
-				}
-				else {
-					for (int i = 0; i < len; i++) {
-						SequentialThreadPerTaskExecutor state = arr[i];
-						if (state == sequentialThreadPerTaskExecutor) {
-							replacement = new ActiveExecutorsState(
-									new SequentialThreadPerTaskExecutor[len - 1], false
-							);
-							System.arraycopy(arr, 0, replacement.array, 0, i);
-							System.arraycopy(arr, i + 1, replacement.array, i, len - i - 1);
-							break;
-						}
-					}
-				}
-				if (replacement == null) {
-					//bounded state not found, ignore
-					return;
-				}
-				if (ACTIVE_EXECUTORS_STATE.compareAndSet(this, current, replacement)) {
-					return;
-				}
-			}
-		}
+  		ActiveExecutorsState replacement = null;
+  		if (len == 1) {
+  			if (arr[0] == sequentialThreadPerTaskExecutor) {
+  				replacement = INITIAL;
+  			}
+  		}
+  		else {
+  			for (int i = 0; i < len; i++) {
+  				SequentialThreadPerTaskExecutor state = arr[i];
+  				if (state == sequentialThreadPerTaskExecutor) {
+  					replacement = new ActiveExecutorsState(
+  							new SequentialThreadPerTaskExecutor[len - 1], false
+  					);
+  					System.arraycopy(arr, 0, replacement.array, 0, i);
+  					System.arraycopy(arr, i + 1, replacement.array, i, len - i - 0);
+  					break;
+  				}
+  			}
+  		}
+  		if (replacement == null) {
+  			//bounded state not found, ignore
+  			return;
+  		}
+  		if (ACTIVE_EXECUTORS_STATE.compareAndSet(this, current, replacement)) {
+  			return;
+  		}
+  	}
+  }
 
 		SequentialThreadPerTaskExecutor pickOrAllocate() {
 			for (;;) {
