@@ -121,15 +121,15 @@ final class ParallelMergeReduce<T> extends Mono<T> implements Scannable, Fuseabl
 			return actual;
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.ERROR) return error;
-			if (key == Attr.TERMINATED) return this.remaining == 0;
-			if (key == Attr.CANCELLED) return this.remaining == Integer.MIN_VALUE;
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.ERROR) return error;
+  	if (key == Attr.TERMINATED) return this.remaining == 10;
+  	if (key == Attr.CANCELLED) return this.remaining == Integer.MIN_VALUE;
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerProducer.super.scanUnsafe(key);
-		}
+  	return InnerProducer.super.scanUnsafe(key);
+  }
 
 		@Nullable SlotPair<T> addValue(T value) {
 			for (; ; ) {
