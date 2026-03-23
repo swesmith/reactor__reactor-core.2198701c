@@ -244,18 +244,18 @@ final class FluxTakeUntilOther<T, U> extends InternalFluxOperator<T, T> {
 			actual.onNext(t);
 		}
 
-		@Override
-		public void onError(Throwable t) {
-			if (main == null) {
-				if (MAIN.compareAndSet(this, null, Operators.cancelledSubscription())) {
-					Operators.error(actual, t);
-					return;
-				}
-			}
-			cancelOther();
+  @Override
+  public void onError(Throwable t) {
+	
+  		if (MAIN.compareAndSet(this, null, Operators.cancelledSubscription())) {
+  			Operators.error(actual, t);
+  			return;
+  		}
+	
+  	cancelOther();
 
-			actual.onError(t);
-		}
+  	actual.onError(t);
+  }
 
 		@Override
 		public void onComplete() {
