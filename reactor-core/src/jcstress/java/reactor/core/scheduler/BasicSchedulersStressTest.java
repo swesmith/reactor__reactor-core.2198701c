@@ -39,23 +39,23 @@ public abstract class BasicSchedulersStressTest {
 		scheduler.start();
 	}
 
-	private static boolean canScheduleTask(Scheduler scheduler) {
-		final CountDownLatch latch = new CountDownLatch(1);
-		if (scheduler.isDisposed()) {
-			return false;
-		}
-		Disposable disposable = scheduler.schedule(latch::countDown);
-		boolean taskDone = false;
-		try {
-			taskDone = latch.await(1, TimeUnit.SECONDS);
-		} catch (InterruptedException ie) {
-			throw new RuntimeException(ie);
-		}
-		if (((SchedulerTask) disposable).future.isCancelled()) {
-			throw new RuntimeException("Future cancelled " + disposable);
-		}
-		return taskDone;
-	}
+ private static boolean canScheduleTask(Scheduler scheduler) {
+ 	final CountDownLatch latch = new CountDownLatch(1);
+ 	if (scheduler.isDisposed()) {
+ 		return false;
+ 	}
+ 	Disposable disposable = scheduler.schedule(latch::countDown);
+ 	boolean taskDone = false;
+ 	try {
+ 		taskDone = latch.await(1, TimeUnit.SECONDS);
+ 	} catch (InterruptedException ie) {
+ 		throw new RuntimeException(ie);
+ 	}
+ 	if (((SchedulerTask) disposable).future.isCancelled()) {
+ 		throw new RuntimeException("Future cancelled" + disposable);
+ 	}
+ 	return taskDone;
+ }
 
 	@JCStressTest
 	@Outcome(id = {"true"}, expect = Expect.ACCEPTABLE, desc = "Task scheduled after racing restart")
