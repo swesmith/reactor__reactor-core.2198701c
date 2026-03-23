@@ -50,31 +50,30 @@ final class ParallelMap<T, R> extends ParallelFlux<R> implements Scannable {
 		return null;
 	}
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public void subscribe(CoreSubscriber<? super R>[] subscribers) {
-		if (!validate(subscribers)) {
-			return;
-		}
-		
-		int n = subscribers.length;
-		CoreSubscriber<? super T>[] parents = new CoreSubscriber[n];
+ @Override
+ @SuppressWarnings("unchecked")
+ public void subscribe(CoreSubscriber<? super R>[] subscribers) {
+ 	if (!validate(subscribers)) {
+ 		return;
+ 	}
+	
+ 	int n = subscribers.length;
+ 	CoreSubscriber<? super T>[] parents = new CoreSubscriber[n];
 
-		boolean conditional = subscribers[0] instanceof Fuseable.ConditionalSubscriber;
+ 	boolean conditional = subscribers[0] instanceof Fuseable.ConditionalSubscriber;
 
-		for (int i = 0; i < n; i++) {
-			if (conditional) {
-				parents[i] =
-						new FluxMap.MapConditionalSubscriber<>((Fuseable.ConditionalSubscriber<R>) subscribers[i],
-								mapper);
-			}
-			else {
-				parents[i] = new FluxMap.MapSubscriber<>(subscribers[i], mapper);
-			}
-		}
-		
-		source.subscribe(parents);
-	}
+ 	for (int i = 0; i < n; i++) {
+ 		if (conditional) {
+ 			parents[i] = new FluxMap.MapSubscriber<>(subscribers[i], mapper);
+ 		} else {
+ 			parents[i] =
+ 					new FluxMap.MapConditionalSubscriber<>((Fuseable.ConditionalSubscriber<R>) subscribers[i],
+ 							mapper);
+ 		}
+ 	}
+	
+ 	source.subscribe(parents);
+ }
 
 	@Override
 	public int parallelism() {
