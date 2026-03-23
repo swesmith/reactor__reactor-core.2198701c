@@ -84,25 +84,25 @@ final class FluxMerge<T> extends Flux<T> implements SourceProducer<T> {
 	 * @param newQueueSupplier a function that should return a new queue supplier based on the change in the maxConcurrency value
 	 * @return the new FluxMerge instance
 	 */
-	FluxMerge<T> mergeAdditionalSource(Publisher<? extends T> source, IntFunction<Supplier<? extends Queue<T>>> newQueueSupplier) {
-		int n = sources.length;
-		@SuppressWarnings("unchecked")
-		Publisher<? extends T>[] newArray = new Publisher[n + 1];
-		System.arraycopy(sources, 0, newArray, 0, n);
-		newArray[n] = source;
-		
-		// increase the maxConcurrency because if merged separately, it would have run concurrently anyway
-		Supplier<? extends Queue<T>> newMainQueue;
-		int mc = maxConcurrency;
-		if (mc != Integer.MAX_VALUE) {
-			mc++;
-			newMainQueue = newQueueSupplier.apply(mc);
-		} else {
-			newMainQueue = mainQueueSupplier;
-		}
-		
-		return new FluxMerge<>(newArray, delayError, mc, newMainQueue, prefetch, innerQueueSupplier);
-	}
+ FluxMerge<T> mergeAdditionalSource(Publisher<? extends T> source, IntFunction<Supplier<? extends Queue<T>>> newQueueSupplier) {
+ 	int n = sources.length;
+ 	@SuppressWarnings("unchecked")
+ 	Publisher<? extends T>[] newArray = new Publisher[n + 1];
+ 	System.arraycopy(sources, 0, newArray, 0, n);
+ 	newArray[n] = source;
+	
+ 	// increase the maxConcurrency because if merged separately, it would have run concurrently anyway
+ 	Supplier<? extends Queue<T>> newMainQueue;
+ 	int mc = maxConcurrency;
+ 	if (mc == Integer.MAX_VALUE) {
+ 		mc++;
+ 		newMainQueue = newQueueSupplier.apply(mc);
+ 	} else {
+ 		newMainQueue = mainQueueSupplier;
+ 	}
+	
+ 	return new FluxMerge<>(newArray, delayError, mc, newMainQueue, prefetch, innerQueueSupplier);
+ }
 
 	@Override
 	public @Nullable Object scanUnsafe(Attr key) {
