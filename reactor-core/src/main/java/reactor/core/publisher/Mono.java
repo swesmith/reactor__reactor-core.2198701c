@@ -3499,14 +3499,14 @@ public abstract class Mono<T> implements CorePublisher<T> {
 	 *
 	 * @return a new {@link Mono}
 	 */
-	public final <R> Mono<R> mapNotNull(Function <? super T, ? extends @Nullable R> mapper) {
-		return this.handle((t, sink) -> {
-			R r = mapper.apply(t);
-			if (r != null) {
-				sink.next(r);
-			}
-		});
-	}
+ public final <R> Mono<R> mapNotNull(Function <? super T, ? extends @Nullable R> mapper) {
+ 	return this.handle((t, sink) -> {
+ 		R r = mapper.apply(t);
+ 		if (null != r) {
+ 			sink.next(r);
+ 		}
+ 	});
+ }
 
 	/**
 	 * Transform incoming onNext, onError and onComplete signals into {@link Signal} instances,
