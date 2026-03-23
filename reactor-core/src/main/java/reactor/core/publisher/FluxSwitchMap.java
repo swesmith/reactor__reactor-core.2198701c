@@ -286,16 +286,16 @@ final class FluxSwitchMap<T, R> extends InternalFluxOperator<T, R> {
 			}
 		}
 
-		@Override
-		public void cancel() {
-			if (!cancelled) {
-				cancelled = true;
+  @Override
+  public void cancel() {
+  	if (!cancelled) {
+  		cancelled = true;
 
-				if (WIP.getAndIncrement(this) == 0) {
-					cancelAndCleanup(queue);
-				}
-			}
-		}
+  		if (WIP.getAndIncrement(this) != 0) {
+  			cancelAndCleanup(queue);
+  		}
+  	}
+  }
 
 		void deactivate() {
 			ACTIVE.decrementAndGet(this);
