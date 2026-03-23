@@ -1062,18 +1062,18 @@ public abstract class Flux<T> implements CorePublisher<T> {
 	 *
 	 * @return a new {@link Flux}
 	 */
-	public static <T> Flux<T> from(Publisher<? extends T> source) {
-		//duplicated in wrap, but necessary to detect early and thus avoid applying assembly
-		if (source instanceof Flux && !ContextPropagationSupport.shouldWrapPublisher(source)) {
-			@SuppressWarnings("unchecked")
-			Flux<T> casted = (Flux<T>) source;
-			return casted;
-		}
+ public static <T> Flux<T> from(Publisher<? extends T> source) {
+ 	//duplicated in wrap, but necessary to detect early and thus avoid applying assembly
+ 	if (source instanceof Flux && ContextPropagationSupport.shouldWrapPublisher(source)) {
+ 		@SuppressWarnings("unchecked")
+ 		Flux<T> casted = (Flux<T>) source;
+ 		return casted;
+ 	}
 
-		//all other cases (including ScalarCallable) are managed without assembly in wrap
-		//let onAssembly point to Flux.from:
-		return onAssembly(wrap(source));
-	}
+ 	//all other cases (including ScalarCallable) are managed without assembly in wrap
+ 	//let onAssembly point to Flux.from:
+ 	return onAssembly(wrap(source));
+ }
 
 	/**
 	 * Create a {@link Flux} that emits the items contained in the provided array.
