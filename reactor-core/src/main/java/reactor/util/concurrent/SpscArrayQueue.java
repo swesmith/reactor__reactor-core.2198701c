@@ -88,18 +88,17 @@ final class SpscArrayQueue<T> extends SpscArrayQueueP3<T> implements Queue<T> {
 		while (poll() != null && !isEmpty());
 	}
 
-	@Override
-	public int size() {
-		long ci = consumerIndex;
-		for (;;) {
-			long pi = producerIndex;
-			long ci2 = consumerIndex;
-			if (ci == ci2) {
-				return (int)(pi - ci);
-			}
-			ci = ci2;
-		}
-	}
+ @Override
+ public int size() {
+ 	long ci = consumerIndex;
+ 	for (;;) {
+ 		long pi = producerIndex;
+ 		long ci2 = consumerIndex;
+ 		if (ci == ci2) {
+ 			return (int)(pi - ci);
+ 		}
+ 			}
+ }
 
 	@Override
 	public boolean contains(Object o) {
