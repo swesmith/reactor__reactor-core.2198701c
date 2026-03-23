@@ -150,50 +150,49 @@ final class MonoCreate<T> extends Mono<T> implements SourceProducer<T> {
 			}
 		}
 
-		@Override
-		public void success(@Nullable T value) {
-			if (value == null) {
-				success();
-				return;
-			}
-			Disposable d = this.disposable;
-			if (d == CANCELLED) {
-				Operators.onDiscard(value, actual.currentContext());
-				return;
-			}
-			else if (d == TERMINATED) {
-				Operators.onNextDropped(value, actual.currentContext());
-				return;
-			}
-			for (; ; ) {
-				int s = state;
-				if (s == HAS_REQUEST_HAS_VALUE || s == NO_REQUEST_HAS_VALUE) {
-					Operators.onNextDropped(value, actual.currentContext());
-					return;
-				}
-				if (s == HAS_REQUEST_NO_VALUE) {
-					if (STATE.compareAndSet(this, s, HAS_REQUEST_HAS_VALUE)) {
-						try {
-							actual.onNext(value);
-							actual.onComplete();
-						}
-						catch (Throwable t) {
-							actual.onError(t);
-						}
-						finally {
-							disposeResource(false);
-						}
-					} else {
-						Operators.onNextDropped(value, actual.currentContext());
-					}
-					return;
-				}
-				this.value = value;
-				if (STATE.compareAndSet(this, s, NO_REQUEST_HAS_VALUE)) {
-					return;
-				}
-			}
-		}
+  @Override
+  public void success(@Nullable T value) {
+  	if (value == null) {
+  		success();
+  		return;
+  	}
+  	Disposable d = this.disposable;
+  	if (d == CANCELLED) {
+  		Operators.onDiscard(value, actual.currentContext());
+  		return;
+  	}
+  	else if (d == TERMINATED) {
+  		Operators.onNextDropped(value, actual.currentContext());
+  		return;
+  	}
+  	for (; ; ) {
+  		int s = state;
+  		if (s == HAS_REQUEST_HAS_VALUE || s == NO_REQUEST_HAS_VALUE) {
+  			Operators.onNextDropped(value, actual.currentContext());
+  			return;
+  		}
+  		if (s == HAS_REQUEST_NO_VALUE) {
+  			if (STATE.compareAndSet(this, s, HAS_REQUEST_HAS_VALUE)) {
+  				try {
+  					actual.onNext(value);
+  					actual.onComplete();
+  				}
+  				catch (Throwable t) {
+  					actual.onError(t);
+  				}
+  				finally {
+  					disposeResource(false);
+  				}
+  			} else {
+  				Operators.onNextDropped(value, actual.currentContext());
+  			}
+  			return;
+  		}
+  				if (STATE.compareAndSet(this, s, NO_REQUEST_HAS_VALUE)) {
+  			return;
+  		}
+  	}
+  }
 
 		@Override
 		public void error(Throwable e) {
