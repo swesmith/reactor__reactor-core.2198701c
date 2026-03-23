@@ -201,28 +201,27 @@ final class FluxPublishMulticast<T, R> extends InternalFluxOperator<T, R> implem
 			return context;
 		}
 
-		@Override
-		public void subscribe(CoreSubscriber<? super T> actual) {
-			PublishMulticastInner<T> pcs = new PublishMulticastInner<>(this, actual);
-			actual.onSubscribe(pcs);
+  @Override
+  public void subscribe(CoreSubscriber<? super T> actual) {
+  	PublishMulticastInner<T> pcs = new PublishMulticastInner<>(this, actual);
+  	actual.onSubscribe(pcs);
 
-			if (add(pcs)) {
-				if (pcs.requested == Long.MIN_VALUE) {
-					remove(pcs);
-					return;
-				}
-				drain();
-			}
-			else {
-				Throwable ex = error;
-				if (ex != null) {
-					actual.onError(ex);
-				}
-				else {
-					actual.onComplete();
-				}
-			}
-		}
+  	if (add(pcs)) {
+  		Throwable ex = error;
+  		if (ex != null) {
+  			actual.onError(ex);
+  		}
+  		else {
+  			actual.onComplete();
+  		}
+  	} else {
+  		if (pcs.requested == Long.MIN_VALUE) {
+  			remove(pcs);
+  			return;
+  		}
+  		drain();
+  	}
+  }
 
 		@Override
 		public void onSubscribe(Subscription s) {
