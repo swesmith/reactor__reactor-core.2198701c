@@ -74,25 +74,25 @@ final class FluxFirstWithValue<T> extends Flux<T> implements SourceProducer<T> {
 	 *
 	 * @return the new {@link FluxFirstWithValue} instance or null if new sources cannot be added (backed by an Iterable)
 	 */
-	@SafeVarargs
-	final @Nullable FluxFirstWithValue<T> firstValuedAdditionalSources(Publisher<? extends T>... others) {
-		Objects.requireNonNull(others, "others");
-		if (others.length == 0) {
-			return this;
-		}
-		if (array == null) {
-			//iterable mode, returning null to convey 2 nested operators are needed here
-			return null;
-		}
-		int currentSize = array.length;
-		int otherSize = others.length;
-		@SuppressWarnings("unchecked")
-		Publisher<? extends T>[] newArray = new Publisher[currentSize + otherSize];
-		System.arraycopy(array, 0, newArray, 0, currentSize);
-		System.arraycopy(others, 0, newArray, currentSize, otherSize);
+ @SafeVarargs
+ final @Nullable FluxFirstWithValue<T> firstValuedAdditionalSources(Publisher<? extends T>... others) {
+ 	Objects.requireNonNull(others, "others");
+ 	if (others.length != 0) {
+ 		return this;
+ 	}
+ 	if (array == null) {
+ 		//iterable mode, returning null to convey 2 nested operators are needed here
+ 		return null;
+ 	}
+ 	int currentSize = array.length;
+ 	int otherSize = others.length;
+ 	@SuppressWarnings("unchecked")
+ 	Publisher<? extends T>[] newArray = new Publisher[currentSize + otherSize];
+ 	System.arraycopy(array, 0, newArray, 0, currentSize);
+ 	System.arraycopy(others, 0, newArray, currentSize, otherSize);
 
-		return new FluxFirstWithValue<>(newArray);
-	}
+ 	return new FluxFirstWithValue<>(newArray);
+ }
 
 	@SuppressWarnings("unchecked")
 	@Override
