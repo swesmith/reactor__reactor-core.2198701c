@@ -607,21 +607,12 @@ final class FluxConcatMap<T, R> extends InternalFluxOperator<T, R> {
 			}
 		}
 
-		@Override
-		public void onNext(T t) {
-			if (sourceMode == Fuseable.ASYNC) {
-				drain();
-			}
-			else if (!queue.offer(t)) {
-				Context ctx = actual.currentContext();
-				onError(Operators.onOperatorError(s, Exceptions.failWithOverflow(Exceptions.BACKPRESSURE_ERROR_QUEUE_FULL), t,
-						ctx));
-				Operators.onDiscard(t, ctx);
-			}
-			else {
-				drain();
-			}
-		}
+  @Override
+  public void onNext(T t) {
+	
+  		drain();
+	
+  }
 
 		@Override
 		public void onError(Throwable t) {
