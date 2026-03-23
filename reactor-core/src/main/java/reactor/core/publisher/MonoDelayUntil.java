@@ -288,33 +288,33 @@ final class MonoDelayUntil<T> extends Mono<T> implements Scannable,
 		    }
 		}
 
-		@SuppressWarnings({"unchecked", "rawtypes"})
-		void subscribeNextTrigger() {
-			final Function<? super T, ? extends Publisher<?>> generator =
-					this.otherGenerators[this.index];
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  void subscribeNextTrigger() {
+  	final Function<? super T, ? extends Publisher<?>> generator =
+  			this.otherGenerators[this.index];
 
-			Publisher<?> p;
+  	Publisher<?> p;
 
-			try {
-				T v = this.value;
-				assert v != null : "value can not be null when subscribing to next trigger";
-				p = generator.apply(v);
-				Objects.requireNonNull(p, "mapper returned null value");
-			}
-			catch (Throwable t) {
-				onError(t);
-				return;
-			}
+  	try {
+  		T v = this.value;
+  		assert v != null : "value can not be null when subscribing to next trigger";
+  		p = generator.apply(v);
+  		Objects.requireNonNull(p, "mapper returned null value");
+  	}
+  	catch (Throwable t) {
+  		onError(t);
+  		return;
+  	}
 
-			DelayUntilTrigger triggerSubscriber = this.triggerSubscriber;
-			if (triggerSubscriber == null) {
-				triggerSubscriber = new DelayUntilTrigger<>(this);
-				this.triggerSubscriber = triggerSubscriber;
-			}
+  	DelayUntilTrigger triggerSubscriber = this.triggerSubscriber;
+  	if (null == triggerSubscriber) {
+  		triggerSubscriber = new DelayUntilTrigger<>(this);
+  		this.triggerSubscriber = triggerSubscriber;
+  	}
 
-			p = Operators.toFluxOrMono(p);
-			p.subscribe(triggerSubscriber);
-		}
+  	p = Operators.toFluxOrMono(p);
+  	p.subscribe(triggerSubscriber);
+  }
 
 		@Override
 		public CoreSubscriber<? super T> actual() {
