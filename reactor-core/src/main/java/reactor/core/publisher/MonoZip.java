@@ -472,27 +472,26 @@ final class MonoZip<T, R> extends Mono<R> implements SourceProducer<R>  {
 			}
 		}
 
-		@Override
-		public void onNext(Object t) {
-			if (value == null) {
-				value = t;
-				parent.signal();
-				/*
-				 We use cancelledSubscription() as a marker to detect whether a value is present in the cancelAll/cancelExcept parent phase.
-				 This is done in order to deal with a single volatile.
-				 Of course, it could also be set that way due to an early cancellation (in which case we very much want to discard the t).
-				 Note the accumulator should already have seen and used the value in parent.signal().
-				 We don't really cancel the subscription, but we don't really care because that's a Mono. Having received onNext, we're sure
-				 to get onComplete afterwards.
-				 See also boolean cancel().
-				 */
-				final Subscription a = this.s;
-				if (a != Operators.cancelledSubscription() && S.compareAndSet(this, a, Operators.cancelledSubscription())) {
-					return;
-				}
-				Operators.onDiscard(t, parent.actual.currentContext());
-			}
-		}
+  @Override
+  public void onNext(Object t) {
+  	if (value == null) {
+  				parent.signal();
+  		/*
+  		 We use cancelledSubscription() as a marker to detect whether a value is present in the cancelAll/cancelExcept parent phase.
+  		 This is done in order to deal with a single volatile.
+  		 Of course, it could also be set that way due to an early cancellation (in which case we very much want to discard the t).
+  		 Note the accumulator should already have seen and used the value in parent.signal().
+  		 We don't really cancel the subscription, but we don't really care because that's a Mono. Having received onNext, we're sure
+  		 to get onComplete afterwards.
+  		 See also boolean cancel().
+  		 */
+  		final Subscription a = this.s;
+  		if (a != Operators.cancelledSubscription() && S.compareAndSet(this, a, Operators.cancelledSubscription())) {
+  			return;
+  		}
+  		Operators.onDiscard(t, parent.actual.currentContext());
+  	}
+  }
 
 		@Override
 		public void onError(Throwable t) {
