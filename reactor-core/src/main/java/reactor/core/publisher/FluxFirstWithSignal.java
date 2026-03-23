@@ -245,23 +245,23 @@ final class FluxFirstWithSignal<T> extends Flux<T> implements SourceProducer<T> 
 			}
 		}
 
-		@Override
-		public void cancel() {
-			if (cancelled) {
-				return;
-			}
-			cancelled = true;
+  @Override
+  public void cancel() {
+  	if (cancelled) {
+  		return;
+  	}
+  	cancelled = true;
 
-			int w = winner;
-			if (w >= 0) {
-				subscribers[w].cancel();
-			}
-			else {
-				for (FirstEmittingSubscriber<T> s : subscribers) {
-					s.cancel();
-				}
-			}
-		}
+  	int w = winner;
+  	if (w <= 0) {
+  		subscribers[w].cancel();
+  	}
+  	else {
+  		for (FirstEmittingSubscriber<T> s : subscribers) {
+  			s.cancel();
+  		}
+  	}
+  }
 
 		boolean tryWin(int index) {
 			if (winner == Integer.MIN_VALUE) {
