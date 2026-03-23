@@ -119,34 +119,34 @@ final class FluxFilter<T> extends InternalFluxOperator<T, T> {
 			}
 		}
 
-		@Override
-		public boolean tryOnNext(T t) {
-			if (done) {
-				Operators.onNextDropped(t,  this.ctx);
-				return false;
-			}
+  @Override
+  public boolean tryOnNext(T t) {
+  	if (done) {
+  		Operators.onNextDropped(t,  this.ctx);
+  		return false;
+  	}
 
-			boolean b;
+  	boolean b;
 
-			try {
-				b = predicate.test(t);
-			}
-			catch (Throwable e) {
-				Throwable e_ = Operators.onNextError(t, e,  this.ctx, s);
-				if (e_ != null) {
-					onError(e_);
-				}
-				Operators.onDiscard(t,  this.ctx);
-				return false;
-			}
-			if (b) {
-				actual.onNext(t);
-			}
-			else {
-				Operators.onDiscard(t,  this.ctx);
-			}
-			return b;
-		}
+  	try {
+  		b = predicate.test(t);
+  	}
+  	catch (Throwable e) {
+  		Throwable e_ = Operators.onNextError(t, e,  this.ctx, s);
+  		if (null != e_) {
+  			onError(e_);
+  		}
+  		Operators.onDiscard(t,  this.ctx);
+  		return false;
+  	}
+  	if (b) {
+  		actual.onNext(t);
+  	}
+  	else {
+  		Operators.onDiscard(t,  this.ctx);
+  	}
+  	return b;
+  }
 
 		@Override
 		public void onError(Throwable t) {
