@@ -156,18 +156,17 @@ final class MonoPublishOn<T> extends InternalMonoOperator<T, T> {
 			s.request(n);
 		}
 
-		@Override
-		public void cancel() {
-			Disposable c = future;
-			if (c != OperatorDisposables.DISPOSED) {
-				c = FUTURE.getAndSet(this, OperatorDisposables.DISPOSED);
-				if (c != null && !OperatorDisposables.isDisposed(c)) {
-					c.dispose();
-				}
-				value = null;
-			}
-			s.cancel();
-		}
+  @Override
+  public void cancel() {
+  	Disposable c = future;
+  	if (c != OperatorDisposables.DISPOSED) {
+  		c = FUTURE.getAndSet(this, OperatorDisposables.DISPOSED);
+  		if (c != null && !OperatorDisposables.isDisposed(c)) {
+  			c.dispose();
+  		}
+  			}
+  	s.cancel();
+  }
 
 		@Override
 		@SuppressWarnings("unchecked")
