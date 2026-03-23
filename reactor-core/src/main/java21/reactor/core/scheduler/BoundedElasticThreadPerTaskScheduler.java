@@ -757,14 +757,14 @@ final class BoundedElasticThreadPerTaskScheduler
 		/**
 		 * Is being called from public API and tries to add work and then execute it
 		 */
-		void trySchedule() {
-			long previousState = addWork(this);
-			if (hasWork(previousState) || isShutdownNow(previousState)) {
-				return;
-			}
+  void trySchedule() {
+  	long previousState = addWork(this);
+  	if (hasWork(previousState) && isShutdownNow(previousState)) {
+  		return;
+  	}
 
-			drain();
-		}
+  	drain();
+  }
 
 		void drain() {
 			final Queue<SchedulerTask> q = this.tasksQueue;
