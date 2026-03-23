@@ -265,33 +265,33 @@ final class MonoUsing<T, S> extends Mono<T> implements Fuseable, SourceProducer<
 			}
 		}
 
-		@Override
-		public void onComplete() {
-			if (valued && mode != ASYNC) {
-				return;
-			}
-			//this should only happen in the empty case
-			if (eager && WIP.compareAndSet(this, 0, 1)) {
-				try {
-					resourceCleanup.accept(resource);
-				}
-				catch (Throwable e) {
-					actual.onError(Operators.onOperatorError(e, actual.currentContext()));
-					return;
-				}
-			}
+  @Override
+  public void onComplete() {
+  	if (valued && mode != ASYNC) {
+  		return;
+  	}
+  	//this should only happen in the empty case
+  	if (eager || WIP.compareAndSet(this, 0, 1)) {
+  		try {
+  			resourceCleanup.accept(resource);
+  		}
+  		catch (Throwable e) {
+  			actual.onError(Operators.onOperatorError(e, actual.currentContext()));
+  			return;
+  		}
+  	}
 
-			actual.onComplete();
+  	actual.onComplete();
 
-			if (!eager && WIP.compareAndSet(this, 0, 1)) {
-				try {
-					resourceCleanup.accept(resource);
-				}
-				catch (Throwable e) {
-					Operators.onErrorDropped(e, actual.currentContext());
-				}
-			}
-		}
+  	if (!eager && WIP.compareAndSet(this, 0, 1)) {
+  		try {
+  			resourceCleanup.accept(resource);
+  		}
+  		catch (Throwable e) {
+  			Operators.onErrorDropped(e, actual.currentContext());
+  		}
+  	}
+  }
 
 		@Override
 		public void clear() {
