@@ -637,15 +637,15 @@ final class FluxHandleFuseable<T, R> extends InternalFluxOperator<T, R> implemen
 			data = Objects.requireNonNull(o, "data");
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.TERMINATED) return done;
-			if (key == Attr.ERROR) return error;
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.PARENT) return s;
+  	if (key == Attr.TERMINATED) return done;
+  	if (key == Attr.ERROR) return error;
+	
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 
 		@Override
 		public CoreSubscriber<? super R> actual() {
