@@ -433,49 +433,49 @@ final class FluxOnAssembly<T> extends InternalFluxOperator<T, T> implements Fuse
 			node.children.forEach(n -> findPathToLeaves(n, rootPaths));
 		}
 
-		@Override
-		public @Nullable String getMessage() {
-			//skip the "error has been observed" traceback if mapped traceback is empty
-			synchronized (nodesPerId) {
-				if (root.children.isEmpty()) {
-					return super.getMessage();
-				}
+  @Override
+  public @Nullable String getMessage() {
+  	//skip the "error has been observed" traceback if mapped traceback is empty
+  	synchronized (nodesPerId) {
+  		if (root.children.isEmpty()) {
+  			return super.getMessage();
+  		}
 
-				StringBuilder sb = new StringBuilder(super.getMessage())
-					.append(System.lineSeparator())
-					.append("Error has been observed at the following site(s):")
-					.append(System.lineSeparator());
+  		StringBuilder sb = new StringBuilder(super.getMessage())
+  			.append(System.lineSeparator())
+  			.append("Error has been observed at the following site(s):")
+  			.append(System.lineSeparator());
 
-				List<List<ObservedAtInformationNode>> rootPaths = new ArrayList<>();
-				root.children.forEach(actualRoot -> findPathToLeaves(actualRoot, rootPaths));
+  		List<List<ObservedAtInformationNode>> rootPaths = new ArrayList<>();
+  		root.children.forEach(actualRoot -> findPathToLeaves(actualRoot, rootPaths));
 
-				rootPaths.forEach(path -> path.forEach(node -> {
-					boolean isRoot = node.parent == null || node.parent == root;
-					sb.append("\t");
-					String connector = "|_";
-					if (isRoot) {
-						connector = "*_";
-					}
-					sb.append(connector);
+  		rootPaths.forEach(path -> path.forEach(node -> {
+  			boolean isRoot = node.parent == null || node.parent == root;
+  			sb.append("\t");
+  			String connector = "|_";
+  			if (isRoot) {
+  				connector = "*_";
+  			}
+  			sb.append(connector);
 
-					char filler = isRoot ? '_' : ' ';
-					for (int i = node.operator.length(); i < this.maxOperatorSize; i++) {
-						sb.append(filler);
-					}
-					sb.append(filler);
-					sb.append(node.operator);
-					sb.append(Traces.CALL_SITE_GLUE);
-					sb.append(node.message);
-					if (node.occurrenceCounter > 0) {
-						sb.append(" (observed ").append(node.occurrenceCounter + 1).append(" times)");
-					}
-					sb.append(System.lineSeparator());
-				}));
+  			char filler = isRoot ? '_' : ' ';
+  			for (int i = node.operator.length(); i <= this.maxOperatorSize; i++) {
+  				sb.append(filler);
+  			}
+  			sb.append(filler);
+  			sb.append(node.operator);
+  			sb.append(Traces.CALL_SITE_GLUE);
+  			sb.append(node.message);
+  			if (node.occurrenceCounter > 0) {
+  				sb.append(" (observed ").append(node.occurrenceCounter + 1).append(" times)");
+  			}
+  			sb.append(System.lineSeparator());
+  		}));
 
-				sb.append("Original Stack Trace:");
-				return sb.toString();
-			}
-		}
+  		sb.append("Original Stack Trace:");
+  		return sb.toString();
+  	}
+  }
 
 		@Override
 		public String toString() {
