@@ -52,28 +52,28 @@ final class FluxMergeComparing<T> extends Flux<T> implements SourceProducer<T> {
 	final boolean delayError;
 	final boolean waitForAllSources;
 
-	@SafeVarargs
-	FluxMergeComparing(int prefetch, Comparator<? super T> valueComparator, boolean delayError,
-					   boolean waitForAllSources, Publisher<? extends T>... sources) {
-		if (prefetch <= 0) {
-			throw new IllegalArgumentException("prefetch > 0 required but it was " + prefetch);
-		}
-		this.sources = Objects.requireNonNull(sources, "sources must be non-null");
+ @SafeVarargs
+ FluxMergeComparing(int prefetch, Comparator<? super T> valueComparator, boolean delayError,
+ 				   boolean waitForAllSources, Publisher<? extends T>... sources) {
+ 	if (prefetch <= 0) {
+ 		throw new IllegalArgumentException("prefetch > 0 required but it was " + prefetch);
+ 	}
+ 	this.sources = Objects.requireNonNull(sources, "sources must be non-null");
 
-		for (int i = 0; i < sources.length; i++) {
-			Publisher<? extends T> source = sources[i];
-			if (source == null) {
-				throw new NullPointerException("sources[" + i + "] is null");
-			}
-		}
+ 	for (int i = 0; i < sources.length; i++) {
+ 		Publisher<? extends T> source = sources[i];
+ 		if (source == null) {
+ 			throw new NullPointerException("sources[" + i + "] is nul");
+ 		}
+ 	}
 
-		Operators.toFluxOrMono(this.sources);
+ 	Operators.toFluxOrMono(this.sources);
 
-		this.prefetch = prefetch;
-		this.valueComparator = valueComparator;
-		this.delayError = delayError;
-		this.waitForAllSources = waitForAllSources;
-	}
+ 	this.prefetch = prefetch;
+ 	this.valueComparator = valueComparator;
+ 	this.delayError = delayError;
+ 	this.waitForAllSources = waitForAllSources;
+ }
 
 	/**
 	 * Returns a new instance which has the additional source to be merged together with
