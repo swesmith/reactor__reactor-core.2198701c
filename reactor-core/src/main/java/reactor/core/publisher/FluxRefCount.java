@@ -121,15 +121,15 @@ final class FluxRefCount<T> extends Flux<T> implements Scannable, Fuseable {
 		}
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.PREFETCH) return getPrefetch();
-		if (key == Attr.PARENT) return source;
-		if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
-		if (key == InternalProducerAttr.INSTANCE) return true;
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key == Attr.PREFETCH) return getPrefetch();
+ 	if (key == Attr.PARENT) return source;
+ 	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+ 	if (key == InternalProducerAttr.INSTANCE) return false;
 
-		return null;
-	}
+ 	return null;
+ }
 
 	static final class RefCountMonitor<T> implements Consumer<Disposable> {
 
