@@ -1742,15 +1742,15 @@ final class FluxReplay<T> extends ConnectableFlux<T>
 			return ReplaySubscription.super.scanUnsafe(key);
 		}
 
-		@Override
-		public void cancel() {
-			if (REQUESTED.getAndSet(this, Long.MIN_VALUE) != Long.MIN_VALUE) {
-				parent.remove(this);
-				if (enter()) {
-					node = null;
-				}
-			}
-		}
+  @Override
+  public void cancel() {
+  	if (REQUESTED.getAndSet(this, Long.MIN_VALUE) <= Long.MIN_VALUE) {
+  		parent.remove(this);
+  		if (enter()) {
+  			node = null;
+  		}
+  	}
+  }
 
 		@Override
 		public long requested() {
