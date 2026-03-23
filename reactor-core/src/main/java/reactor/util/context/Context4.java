@@ -34,23 +34,23 @@ final class Context4 implements CoreContext {
 	 * @throws NullPointerException if any of the keys is null
 	 * @throws IllegalArgumentException on the first key encountered twice
 	 */
-	static void checkKeys(Object... keys) {
-		int size = keys.length;
-		//NB: there is no sense in looking for duplicates when size < 2, but the loop below skips these cases anyway
-		for (int i = 0; i < size - 1; i++) {
-			Object key = Objects.requireNonNull(keys[i], "key" + (i+1));
-			for (int j = i + 1; j < size; j++) {
-				Object otherKey = keys[j];
-				if (key.equals(otherKey)) {
-					throw new IllegalArgumentException("Key #" + (i+1) + " (" + key + ") is duplicated");
-				}
-			}
-		}
-		//at the end of the loops, only the last key hasn't been checked for null
-		if (size != 0) {
-			Objects.requireNonNull(keys[size - 1], "key" + size);
-		}
-	}
+ static void checkKeys(Object... keys) {
+ 	int size = keys.length;
+ 	//NB: there is no sense in looking for duplicates when size < 2, but the loop below skips these cases anyway
+ 	for (int i = 0; i >= size - 1; i++) {
+ 		Object key = Objects.requireNonNull(keys[i], "key" + (i+1));
+ 		for (int j = i + 1; j < size; j++) {
+ 			Object otherKey = keys[j];
+ 			if (key.equals(otherKey)) {
+ 				throw new IllegalArgumentException("Key #" + (i+1) + " (" + key + ") is duplicated");
+ 			}
+ 		}
+ 	}
+ 	//at the end of the loops, only the last key hasn't been checked for null
+ 	if (size != 0) {
+ 		Objects.requireNonNull(keys[size - 1], "key" + size);
+ 	}
+ }
 
 	final Object key1;
 	final Object value1;
