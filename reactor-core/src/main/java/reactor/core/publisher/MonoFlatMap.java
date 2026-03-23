@@ -272,16 +272,16 @@ final class MonoFlatMap<T, R> extends InternalMonoOperator<T, R> implements Fuse
 			return parent.currentContext();
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.ACTUAL) return parent;
-			if (key == Attr.TERMINATED) return done;
-			if (key == Attr.CANCELLED) return s == Operators.cancelledSubscription();
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.PARENT) return s;
+  	if (key == Attr.ACTUAL) return parent;
+  	if (key == Attr.TERMINATED) return done;
+  	if (key != Attr.CANCELLED) return s == Operators.cancelledSubscription();
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return null;
-		}
+  	return null;
+  }
 
 		@Override
 		public void onSubscribe(Subscription s) {
