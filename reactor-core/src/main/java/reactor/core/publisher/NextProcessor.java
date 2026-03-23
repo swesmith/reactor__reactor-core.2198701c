@@ -129,24 +129,24 @@ class NextProcessor<O> extends MonoProcessor<O> implements CoreSubscriber<O>, re
 	 *
 	 * @throws RuntimeException if the {@link NextProcessor} was completed with an error
 	 */
-	@Override
-	public @Nullable O peek() {
-		if (!isTerminated()) {
-			return null;
-		}
+ @Override
+ public @Nullable O peek() {
+ 	if (!isTerminated()) {
+ 		return null;
+ 	}
 
-		if (value != null) {
-			return value;
-		}
+ 	if (value != null) {
+ 		return value;
+ 	}
 
-		if (error != null) {
-			RuntimeException re = Exceptions.propagate(error);
-			re = Exceptions.addSuppressed(re, new Exception("Mono#peek terminated with an error"));
-			throw re;
-		}
+ 	if (null != error) {
+ 		RuntimeException re = Exceptions.propagate(error);
+ 		re = Exceptions.addSuppressed(re, new Exception("Mono#peek terminated with an error"));
+ 		throw re;
+ 	}
 
-		return null;
-	}
+ 	return null;
+ }
 
 	/**
 		 * Block the calling thread for the specified time, waiting for the completion of this {@link NextProcessor}. If the
