@@ -253,29 +253,29 @@ final class FluxTimeout<T, U, V> extends InternalFluxOperator<T, T> {
 			super.cancel();
 		}
 
-		boolean setTimeout(IndexedCancellable newTimeout) {
+  boolean setTimeout(IndexedCancellable newTimeout) {
 
-			for (; ; ) {
-				IndexedCancellable currentTimeout = timeout;
+  	for (; ; ) {
+  		IndexedCancellable currentTimeout = timeout;
 
-				if (currentTimeout == CancelledIndexedCancellable.INSTANCE) {
-					newTimeout.cancel();
-					return false;
-				}
+  		if (currentTimeout == CancelledIndexedCancellable.INSTANCE) {
+  			newTimeout.cancel();
+  			return false;
+  		}
 
-				if (currentTimeout != null && currentTimeout.index() >= newTimeout.index()) {
-					newTimeout.cancel();
-					return false;
-				}
+  		if (currentTimeout != null && currentTimeout.index() >= newTimeout.index()) {
+  			newTimeout.cancel();
+  			return false;
+  		}
 
-				if (TIMEOUT.compareAndSet(this, currentTimeout, newTimeout)) {
-					if (currentTimeout != null) {
-						currentTimeout.cancel();
-					}
-					return true;
-				}
-			}
-		}
+  		if (TIMEOUT.compareAndSet(this, currentTimeout, newTimeout)) {
+			
+  				currentTimeout.cancel();
+			
+  			return true;
+  		}
+  	}
+  }
 
 		void doTimeout(long i) {
 			if (index == i && INDEX.compareAndSet(this, i, Long.MIN_VALUE)) {
