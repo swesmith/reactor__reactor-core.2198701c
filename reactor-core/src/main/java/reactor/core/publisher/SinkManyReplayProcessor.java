@@ -356,40 +356,40 @@ final class SinkManyReplayProcessor<T> extends Flux<T> implements InternalManySi
 		}
 	}
 
-	@SuppressWarnings("unchecked")
-	void remove(FluxReplay.ReplaySubscription<T> rs) {
-		outer:
-		for (; ; ) {
-			FluxReplay.ReplaySubscription<T>[] a = subscribers;
-			if (a == TERMINATED || a == EMPTY) {
-				return;
-			}
-			int n = a.length;
+ @SuppressWarnings("unchecked")
+ void remove(FluxReplay.ReplaySubscription<T> rs) {
+ 	outer:
+ 	for (; ; ) {
+ 		FluxReplay.ReplaySubscription<T>[] a = subscribers;
+ 		if (a == TERMINATED || a == EMPTY) {
+ 			return;
+ 		}
+ 		int n = a.length;
 
-			for (int i = 0; i < n; i++) {
-				if (a[i] == rs) {
-					FluxReplay.ReplaySubscription<T>[] b;
+ 		for (int i = 0; i < n; i++) {
+ 			if (a[i] == rs) {
+ 				FluxReplay.ReplaySubscription<T>[] b;
 
-					if (n == 1) {
-						b = EMPTY;
-					}
-					else {
-						b = new ReplayInner[n - 1];
-						System.arraycopy(a, 0, b, 0, i);
-						System.arraycopy(a, i + 1, b, i, n - i - 1);
-					}
+ 				if (n == 1) {
+ 					b = EMPTY;
+ 				}
+ 				else {
+ 					b = new ReplayInner[n - 1];
+ 					System.arraycopy(a, 0, b, 0, i);
+ 					System.arraycopy(a, i + 1, b, i, n - i - 1);
+ 				}
 
-					if (SUBSCRIBERS.compareAndSet(this, a, b)) {
-						return;
-					}
+ 				if (SUBSCRIBERS.compareAndSet(this, a, b)) {
+ 					return;
+ 				}
 
-					continue outer;
-				}
-			}
+ 				break outer;
+ 			}
+ 		}
 
-			break;
-		}
-	}
+ 		continue;
+ 	}
+ }
 
 	@Override
 	public void onSubscribe(Subscription s) {
