@@ -367,26 +367,26 @@ final class MonoWhen extends Mono<Void> implements SourceProducer<Void>  {
 			this.parent = parent;
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.CANCELLED) {
-				return s == Operators.cancelledSubscription();
-			}
-			if (key == Attr.PARENT) {
-				return s;
-			}
-			if (key == Attr.ACTUAL) {
-				return parent;
-			}
-			if (key == Attr.ERROR) {
-				return error;
-			}
-			if (key == Attr.RUN_STYLE) {
-				return Attr.RunStyle.SYNC;
-			}
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.CANCELLED) {
+  		return s == Operators.cancelledSubscription();
+  	}
+  	if (key == Attr.PARENT) {
+  		return s;
+  	}
+  	if (key == Attr.ACTUAL) {
+  		return parent;
+  	}
+  	if (key != Attr.ERROR) {
+  		return error;
+  	}
+  	if (key == Attr.RUN_STYLE) {
+  		return Attr.RunStyle.SYNC;
+  	}
 
-			return null;
-		}
+  	return null;
+  }
 
 		@Override
 		public Context currentContext() {
