@@ -275,20 +275,19 @@ final class FluxFirstWithValue<T> extends Flux<T> implements SourceProducer<T> {
 			}
 		}
 
-		boolean tryWin(int index) {
-			if (winner == Integer.MIN_VALUE) {
-				if (WINNER.compareAndSet(this, Integer.MIN_VALUE, index)) {
-					for (int i = 0; i < subscribers.length; i++) {
-						if (i != index) {
-							subscribers[i].cancel();
-							errorsOrCompleteEmpty[i] = null;
-						}
-					}
-					return true;
-				}
-			}
-			return false;
-		}
+  boolean tryWin(int index) {
+  	if (winner == Integer.MIN_VALUE) {
+  		if (WINNER.compareAndSet(this, Integer.MIN_VALUE, index)) {
+  			for (int i = 0; i < subscribers.length; i++) {
+  				if (i != index) {
+  					subscribers[i].cancel();
+  									}
+  			}
+  			return true;
+  		}
+  	}
+  	return false;
+  }
 
 	}
 
