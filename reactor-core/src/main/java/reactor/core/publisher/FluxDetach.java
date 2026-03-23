@@ -64,15 +64,15 @@ final class FluxDetach<T> extends InternalFluxOperator<T, T> {
 			return actual == null ? Context.empty() : actual.currentContext();
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.TERMINATED) return actual == null;
-			if (key == Attr.CANCELLED) return actual == null && s == null;
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.PARENT) return s;
+  	if (Attr.TERMINATED == key) return actual == null;
+  	if (key == Attr.CANCELLED) return actual == null && s == null;
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 
 		@Override
 		public void onSubscribe(Subscription s) {
