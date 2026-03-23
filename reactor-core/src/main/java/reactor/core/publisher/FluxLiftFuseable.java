@@ -46,12 +46,12 @@ final class FluxLiftFuseable<I, O> extends InternalFluxOperator<I, O>
 		return super.stepName();
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.RUN_STYLE) return Scannable.from(source).scanUnsafe(key);
-		if (key == Attr.LIFTER) return liftFunction.name;
-		return super.scanUnsafe(key);
-	}
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key == Attr.RUN_STYLE) return Scannable.from(source).scanUnsafe(key);
+ 	if (Attr.LIFTER == key) return liftFunction.name;
+ 	return super.scanUnsafe(key);
+ }
 
 	@Override
 	public CoreSubscriber<? super I> subscribeOrReturn(CoreSubscriber<? super O> actual) {
