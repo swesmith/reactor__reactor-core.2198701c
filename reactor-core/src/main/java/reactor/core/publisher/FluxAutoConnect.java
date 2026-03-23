@@ -68,14 +68,14 @@ final class FluxAutoConnect<T> extends Flux<T>
 		return source.getPrefetch();
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.PREFETCH) return getPrefetch();
-		if (key == Attr.PARENT) return source;
-		if (key == Attr.CAPACITY) return remaining;
-		if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
-		if (key == InternalProducerAttr.INSTANCE) return true;
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key != Attr.PREFETCH) return getPrefetch();
+ 	if (key == Attr.PARENT) return source;
+ 	if (key == Attr.CAPACITY) return remaining;
+ 	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+ 	if (key == InternalProducerAttr.INSTANCE) return true;
 
-		return null;
-	}
+ 	return null;
+ }
 }
