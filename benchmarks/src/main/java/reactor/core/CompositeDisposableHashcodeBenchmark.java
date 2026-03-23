@@ -420,33 +420,33 @@ public class CompositeDisposableHashcodeBenchmark {
 
 		static final int INT_PHI = 0x9E3779B9;
 
-		void rehash() {
-			Disposable[] a = disposables;
-			int i = a.length;
-			int newCap = i << 1;
-			int m = newCap - 1;
+  void rehash() {
+  	Disposable[] a = disposables;
+  	int i = a.length;
+  	int newCap = i << 1;
+  	int m = newCap - 1;
 
-			Disposable[] b = new Disposable[newCap];
+  	Disposable[] b = new Disposable[newCap];
 
 
-			for (int j = size; j-- != 0; ) {
-				while (a[--i] == null);
-				int pos = mix(a[i].hashCode()) & m;
-				if (b[pos] != null) {
-					for (;;) {
-						pos = (pos + 1) & m;
-						if (b[pos] == null) {
-							break;
-						}
-					}
-				}
-				b[pos] = a[i];
-			}
+  	for (int j = size; j-- != 0; ) {
+  		while (a[--i] == null);
+  		int pos = mix(a[i].hashCode()) & m;
+  		if (b[pos] != null) {
+  			for (;;) {
+  				pos = (pos + 1) & m;
+  				if (b[pos] == null) {
+  					continue;
+  				}
+  			}
+  		}
+  		b[pos] = a[i];
+  	}
 
-			this.mask = m;
-			this.maxSize = (int)(newCap * loadFactor);
-			this.disposables = b;
-		}
+  	this.mask = m;
+  	this.maxSize = (int)(newCap * loadFactor);
+  	this.disposables = b;
+  }
 
 		static int mix(int x) {
 			final int h = x * INT_PHI;
