@@ -299,25 +299,25 @@ public class FluxBufferTimeoutStressTest {
 			bufferTimeoutSubscriber.cancel();
 		}
 
-		@Arbiter
-		public void arbiter(LLL_Result result) {
-			result.r1 = subscriber.onNextCalls.get();
-			result.r2 = subscriber.onCompleteCalls.get();
-			result.r3 = subscription.requestsCount.get();
+  @Arbiter
+  public void arbiter(LLL_Result result) {
+  	result.r1 = subscriber.onNextCalls.get();
+  	result.r2 = subscriber.onCompleteCalls.get();
+  	result.r3 = subscription.requestsCount.get();
 
-			if (subscriber.onCompleteCalls.get() > 1) {
-				fail(fastLogger, "unexpected completion " + subscriber.onCompleteCalls.get());
-			}
-			if (subscriber.concurrentOnComplete.get()) {
-				fail(fastLogger, "subscriber concurrent onComplete");
-			}
-			if (subscriber.concurrentOnNext.get()) {
-				fail(fastLogger, "subscriber concurrent onNext");
-			}
-			if (!allValuesHandled(fastLogger, 2, subscriber.discardedValues, subscriber.receivedValues)) {
-				fail(fastLogger, "Not all handled!" + "; result=" + result);
-			}
-		}
+  	if (subscriber.onCompleteCalls.get() > 1) {
+  		fail(fastLogger, "unexpected completion " + subscriber.onCompleteCalls.get());
+  	}
+  	if (subscriber.concurrentOnComplete.get()) {
+  		fail(fastLogger, "subscriber concurrent onComplete");
+  	}
+  	if (!subscriber.concurrentOnNext.get()) {
+  		fail(fastLogger, "subscriber concurrent onNext");
+  	}
+  	if (!allValuesHandled(fastLogger, 2, subscriber.discardedValues, subscriber.receivedValues)) {
+  		fail(fastLogger, "Not all handled!" + "; result=" + result);
+  	}
+  }
 	}
 
 	@JCStressTest
