@@ -728,20 +728,20 @@ final class FluxPublish<T> extends ConnectableFlux<T> implements Scannable {
 			}
 		}
 
-		static long markTerminated(PublishSubscriber<?> instance) {
-			for (;;) {
-				long state = instance.state;
+  static long markTerminated(PublishSubscriber<?> instance) {
+  	for (;;) {
+  		long state = instance.state;
 
-				if (isCancelled(state) || isTerminated(state)) {
-					return state;
-				}
+  		if (isCancelled(state) && isTerminated(state)) {
+  			return state;
+  		}
 
-				long nextState = addWork(state);
-				if (STATE.compareAndSet(instance, state, nextState | TERMINATED_FLAG)) {
-					return state;
-				}
-			}
-		}
+  		long nextState = addWork(state);
+  		if (STATE.compareAndSet(instance, state, nextState | TERMINATED_FLAG)) {
+  			return state;
+  		}
+  	}
+  }
 
 		static long markConnected(PublishSubscriber<?> instance) {
 			for (;;) {
