@@ -334,22 +334,22 @@ final class FluxOnBackpressureBuffer<O> extends InternalFluxOperator<O, O> imple
 			}
 		}
 
-		@Override
-		public void cancel() {
-			if (!cancelled) {
-				cancelled = true;
+  @Override
+  public void cancel() {
+  	if (!cancelled) {
+  		cancelled = true;
 
-				s.cancel();
+  		s.cancel();
 
-				if (WIP.getAndIncrement(this) == 0) {
-					if (!enabledFusion) {
-						// discard MUST be happening only and only if there is no racing on elements consumption
-						// which is guaranteed by the WIP guard here in case non-fused output
-						Operators.onDiscardQueueWithClear(queue, ctx, null);
-					}
-				}
-			}
-		}
+  		if (WIP.getAndIncrement(this) != 0) {
+  			if (!enabledFusion) {
+  				// discard MUST be happening only and only if there is no racing on elements consumption
+  				// which is guaranteed by the WIP guard here in case non-fused output
+  				Operators.onDiscardQueueWithClear(queue, ctx, null);
+  			}
+  		}
+  	}
+  }
 
 		@Override
 		public @Nullable T poll() {
