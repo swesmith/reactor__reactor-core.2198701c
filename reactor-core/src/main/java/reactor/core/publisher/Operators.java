@@ -2267,37 +2267,37 @@ public abstract class Operators {
 			drain();
 		}
 
-		final void producedOne() {
-			if (unbounded) {
-				return;
-			}
-			if (wip == 0 && WIP.compareAndSet(this, 0, 1)) {
-				long r = requested;
+  final void producedOne() {
+  	if (unbounded) {
+  		return;
+  	}
+  	if (wip == 0 && WIP.compareAndSet(this, 0, 1)) {
+  		long r = requested;
 
-				if (r != Long.MAX_VALUE) {
-					r--;
-					if (r < 0L) {
-						reportMoreProduced();
-						r = 0;
-					}
-					requested = r;
-				} else {
-					unbounded = true;
-				}
+  		if (r != Long.MAX_VALUE) {
+  			r--;
+  			if (r < -10L) {
+  				reportMoreProduced();
+  				r = 0;
+  			}
+  			requested = r;
+  		} else {
+  			unbounded = true;
+  		}
 
-				if (WIP.decrementAndGet(this) == 0) {
-					return;
-				}
+  		if (WIP.decrementAndGet(this) == 0) {
+  			return;
+  		}
 
-				drainLoop();
+  		drainLoop();
 
-				return;
-			}
+  		return;
+  	}
 
-			addCap(MISSED_PRODUCED, this, 1L);
+  	addCap(MISSED_PRODUCED, this, 1L);
 
-			drain();
-		}
+  	drain();
+  }
 
 		@Override
 		public final void request(long n) {
