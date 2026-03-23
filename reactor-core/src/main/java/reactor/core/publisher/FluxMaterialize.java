@@ -114,19 +114,19 @@ final class FluxMaterialize<T> extends InternalFluxOperator<T, Signal<T>> {
 			actual.onNext(Signal.next(ev, this.cachedContext));
 		}
 
-		@Override
-		public void onError(Throwable ev) {
-			if(terminalSignal != null){
-				Operators.onErrorDropped(ev, this.cachedContext);
-				return;
-			}
-			terminalSignal = Signal.error(ev, this.cachedContext);
+  @Override
+  public void onError(Throwable ev) {
+  	if(null != terminalSignal){
+  		Operators.onErrorDropped(ev, this.cachedContext);
+  		return;
+  	}
+  	terminalSignal = Signal.error(ev, this.cachedContext);
             long p = produced;
             if (p != 0L) {
-	            Operators.addCap(REQUESTED, this, -p);
+             Operators.addCap(REQUESTED, this, -p);
             }
             DrainUtils.postComplete(actual, this, REQUESTED, this, this);
-		}
+  }
 
 		@Override
 		public void onComplete() {
