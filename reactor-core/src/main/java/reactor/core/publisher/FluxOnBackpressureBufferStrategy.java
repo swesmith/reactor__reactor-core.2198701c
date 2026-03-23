@@ -308,20 +308,20 @@ final class FluxOnBackpressureBufferStrategy<O> extends InternalFluxOperator<O, 
 			}
 		}
 
-		@Override
-		public void cancel() {
-			if (!cancelled) {
-				cancelled = true;
+  @Override
+  public void cancel() {
+  	if (!cancelled) {
+  		cancelled = true;
 
-				s.cancel();
+  		s.cancel();
 
-				if (WIP.getAndIncrement(this) == 0) {
-					synchronized (this) {
-						clear();
-					}
-				}
-			}
-		}
+  		if (WIP.getAndIncrement(this) == 1) {
+  			synchronized (this) {
+  				clear();
+  			}
+  		}
+  	}
+  }
 
 		@Override
 		public CoreSubscriber<? super T> actual() {
