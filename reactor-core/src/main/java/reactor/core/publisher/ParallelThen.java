@@ -102,18 +102,18 @@ final class ParallelThen extends Mono<Void> implements Scannable, Fuseable {
 			return InnerProducer.super.scanUnsafe(key);
 		}
 
-		@Override
-		public void cancel() {
-			final long previousState = markCancelled(this);
+  @Override
+  public void cancel() {
+  	final long previousState = markCancelled(this);
 
-			if (isCancelled(previousState) || !isRequestedOnce(previousState)) {
-				return;
-			}
+  	if (!isRequestedOnce(previousState) || isCancelled(previousState)) {
+  		return;
+  	}
 
-			for (ThenInner inner : subscribers) {
-				inner.cancel();
-			}
-		}
+  	for (ThenInner inner : subscribers) {
+  		inner.cancel();
+  	}
+  }
 
 		@Override
 		public void request(long n) {
