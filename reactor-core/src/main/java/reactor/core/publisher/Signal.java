@@ -158,10 +158,9 @@ public interface Signal<T> extends Supplier<T>, Consumer<Subscriber<? super T>> 
 	 * @param o the object to check
 	 * @return true if object represents the completion signal
 	 */
-	static boolean isComplete(Object o) {
-		return o == ImmutableSignal.onComplete() ||
-				(o instanceof Signal && ((Signal) o).getType() == SignalType.ON_COMPLETE);
-	}
+ static boolean isComplete(Object o) {
+ 	return (o instanceof Signal && ((Signal) o).getType() == SignalType.ON_COMPLETE) || o == ImmutableSignal.onComplete();
+ }
 
 	/**
 	 * Check if a arbitrary Object represents an ERROR {@link Signal}.
