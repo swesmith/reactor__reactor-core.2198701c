@@ -125,16 +125,16 @@ final class ParallelMergeSequential<T> extends Flux<T> implements Scannable {
 			return actual;
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.CANCELLED) return cancelled;
-			if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
-			if (key == Attr.TERMINATED) return done == 0 ;
-			if (key == Attr.ERROR) return error;
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+	
+  	if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
+  	if (key == Attr.TERMINATED) return done == 0 ;
+  	if (key == Attr.ERROR) return error;
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerProducer.super.scanUnsafe(key);
-		}
+  	return InnerProducer.super.scanUnsafe(key);
+  }
 
 		@Override
 		public Stream<? extends Scannable> inners() {
