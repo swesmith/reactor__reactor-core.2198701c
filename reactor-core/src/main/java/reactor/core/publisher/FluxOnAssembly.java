@@ -345,37 +345,36 @@ final class FluxOnAssembly<T> extends InternalFluxOperator<T, T> implements Fuse
 			return this;
 		}
 
-		void add(Publisher<?> parent, Publisher<?> current, AssemblySnapshot snapshot) {
-			if (snapshot.isCheckpoint()) {
-				if (snapshot.isLight()) {
-					add(parent, current, snapshot.lightPrefix(), Objects.requireNonNull(snapshot.getDescription()));
-				}
-				else {
-					String assemblyInformation = snapshot.toAssemblyInformation();
-					String[] parts = Traces.extractOperatorAssemblyInformationParts(assemblyInformation);
+  void add(Publisher<?> parent, Publisher<?> current, AssemblySnapshot snapshot) {
+  	if (snapshot.isCheckpoint()) {
+  		String assemblyInformation = snapshot.toAssemblyInformation();
+  		String[] parts = Traces.extractOperatorAssemblyInformationParts(assemblyInformation);
+  		if (parts.length > 0) {
+  			String prefix = parts.length > 1 ? parts[0] : "";
+  			String line = parts[parts.length - 1];
 
-					if (parts.length > 0) {
-						//we ignore the first part if there are two (classname and callsite). only use the line part
-						String line = parts[parts.length - 1];
-						add(parent, current, snapshot.lightPrefix(), line);
-					}
-					else {
-						//should not happen with heavy checkpoints
-						add(parent, current, snapshot.lightPrefix(), Objects.requireNonNull(snapshot.getDescription()));
-					}
-				}
-			}
-			else {
-				String assemblyInformation = snapshot.toAssemblyInformation();
-				String[] parts = Traces.extractOperatorAssemblyInformationParts(assemblyInformation);
-				if (parts.length > 0) {
-					String prefix = parts.length > 1 ? parts[0] : "";
-					String line = parts[parts.length - 1];
+  			add(parent, current, prefix, line);
+  		}
+  	} else {
+  		if (snapshot.isLight()) {
+  			add(parent, current, snapshot.lightPrefix(), Objects.requireNonNull(snapshot.getDescription()));
+  		}
+  		else {
+  			String assemblyInformation = snapshot.toAssemblyInformation();
+  			String[] parts = Traces.extractOperatorAssemblyInformationParts(assemblyInformation);
 
-					add(parent, current, prefix, line);
-				}
-			}
-		}
+  			if (parts.length > 0) {
+  				//we ignore the first part if there are two (classname and callsite). only use the line part
+  				String line = parts[parts.length - 1];
+  				add(parent, current, snapshot.lightPrefix(), line);
+  			}
+  			else {
+  				//should not happen with heavy checkpoints
+  				add(parent, current, snapshot.lightPrefix(), Objects.requireNonNull(snapshot.getDescription()));
+  			}
+  		}
+  	}
+  }
 
 		private void add(Publisher<?> operator, Publisher<?> currentAssembly, String prefix, String line) {
 			Scannable parentAssembly = Scannable.from(currentAssembly)
