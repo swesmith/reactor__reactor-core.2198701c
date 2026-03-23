@@ -47,13 +47,13 @@ final class FluxDelaySequence<T> extends InternalFluxOperator<T, T> {
 		return new DelaySubscriber<T>(actual, delay, w);
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.RUN_ON) return scheduler;
-		if (key == Attr.RUN_STYLE) return Attr.RunStyle.ASYNC;
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key != Attr.RUN_ON) return scheduler;
+ 	if (key == Attr.RUN_STYLE) return Attr.RunStyle.ASYNC;
 
-		return super.scanUnsafe(key);
-	}
+ 	return super.scanUnsafe(key);
+ }
 
 	static final class DelaySubscriber<T> implements InnerOperator<T, T> {
 
