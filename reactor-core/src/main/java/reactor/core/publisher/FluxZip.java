@@ -289,35 +289,35 @@ final class FluxZip<T, R> extends Flux<R> implements SourceProducer<R> {
 	 * @param n the number of sources
 	 * @param sc the number of already resolved sources in the scalars array
 	 */
-	void handleBoth(CoreSubscriber<? super R> s,
-			Publisher<? extends T>[] srcs,
-			Object @Nullable[] scalars,
-			int n,
-			int sc) {
-		Operators.toFluxOrMono(srcs);
+ void handleBoth(CoreSubscriber<? super R> s,
+ 		Publisher<? extends T>[] srcs,
+ 		Object @Nullable[] scalars,
+ 		int n,
+ 		int sc) {
+ 	Operators.toFluxOrMono(srcs);
 
-		if (sc != 0 && scalars != null) {
-			if (n != sc) {
-				ZipSingleCoordinator<T, R> coordinator =
-						new ZipSingleCoordinator<>(s, scalars, n, sc, zipper);
+ 	if (sc != 0 && null != scalars) {
+ 		if (n != sc) {
+ 			ZipSingleCoordinator<T, R> coordinator =
+ 					new ZipSingleCoordinator<>(s, scalars, n, sc, zipper);
 
-				s.onSubscribe(coordinator);
+ 			s.onSubscribe(coordinator);
 
-				coordinator.subscribe(n, srcs);
-			}
-			else {
-				s.onSubscribe(new ZipScalarCoordinator<>(s, zipper, scalars));
-			}
-		}
-		else {
-			ZipCoordinator<T, R> coordinator =
-					new ZipCoordinator<>(s, zipper, n, queueSupplier, prefetch);
+ 			coordinator.subscribe(n, srcs);
+ 		}
+ 		else {
+ 			s.onSubscribe(new ZipScalarCoordinator<>(s, zipper, scalars));
+ 		}
+ 	}
+ 	else {
+ 		ZipCoordinator<T, R> coordinator =
+ 				new ZipCoordinator<>(s, zipper, n, queueSupplier, prefetch);
 
-			s.onSubscribe(coordinator);
+ 		s.onSubscribe(coordinator);
 
-			coordinator.subscribe(srcs, n);
-		}
-	}
+ 		coordinator.subscribe(srcs, n);
+ 	}
+ }
 
 	@Override
 	public @Nullable Object scanUnsafe(Attr key) {
