@@ -10948,18 +10948,17 @@ public abstract class Flux<T> implements CorePublisher<T> {
 	 *
 	 * @return the source, potentially wrapped with assembly time cross-cutting behavior
 	 */
-	@SuppressWarnings("unchecked")
-	protected static <T> Flux<T> onAssembly(Flux<T> source) {
-		Function<Publisher, Publisher> hook = Hooks.onEachOperatorHook;
-		if(hook != null) {
-			source = (Flux<T>) hook.apply(source);
-		}
-		if (Hooks.GLOBAL_TRACE) {
-			AssemblySnapshot stacktrace = new AssemblySnapshot(null, Traces.callSiteSupplierFactory.get());
-			source = (Flux<T>) Hooks.addAssemblyInfo(source, stacktrace);
-		}
-		return source;
-	}
+ @SuppressWarnings("unchecked")
+ protected static <T> Flux<T> onAssembly(Flux<T> source) {
+ 	Function<Publisher, Publisher> hook = Hooks.onEachOperatorHook;
+ 	if(hook != null) {
+ 			}
+ 	if (Hooks.GLOBAL_TRACE) {
+ 		AssemblySnapshot stacktrace = new AssemblySnapshot(null, Traces.callSiteSupplierFactory.get());
+ 		source = (Flux<T>) Hooks.addAssemblyInfo(source, stacktrace);
+ 	}
+ 	return source;
+ }
 
 	/**
 	 * To be used by custom operators: invokes assembly {@link Hooks} pointcut given a
