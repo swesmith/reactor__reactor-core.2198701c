@@ -1790,34 +1790,34 @@ final class FluxWindowTimeout<T> extends InternalFluxOperator<T, Flux<T>> {
 			return w == null ? Stream.empty() : Stream.of(Scannable.from(w));
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) {
-				return s;
-			}
-			if (key == Attr.CANCELLED) {
-				return cancelled;
-			}
-			if (key == Attr.TERMINATED) {
-				return done;
-			}
-			if (key == Attr.REQUESTED_FROM_DOWNSTREAM) {
-				return requested;
-			}
-			if (key == Attr.CAPACITY) {
-				return maxSize;
-			}
-			if (key == Attr.BUFFERED) {
-				return queue.size();
-			}
-			if (key == Attr.RUN_ON) {
-				return worker;
-			}
-			if (key == Attr.RUN_STYLE) {
-				return Attr.RunStyle.ASYNC;
-			}
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.PARENT) {
+  		return s;
+  	}
+  	if (key == Attr.CANCELLED) {
+  		return cancelled;
+  	}
+  	if (key == Attr.TERMINATED) {
+  		return done;
+  	}
+  	if (key == Attr.REQUESTED_FROM_DOWNSTREAM) {
+  		return requested;
+  	}
+  	if (key == Attr.CAPACITY) {
+  		return maxSize;
+  	}
+  	if (key == Attr.BUFFERED) {
+  		return queue.size();
+  	}
+  	if (key == Attr.RUN_ON) {
+  		return worker;
+  	}
+  	if (key == Attr.RUN_STYLE) {
+  		return Attr.RunStyle.ASYNC;
+  	}
+  	return null;
+  }
 
 		@Override
 		public void onSubscribe(Subscription s) {
