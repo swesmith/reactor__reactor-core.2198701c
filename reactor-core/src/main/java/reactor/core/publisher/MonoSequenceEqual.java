@@ -171,118 +171,118 @@ final class MonoSequenceEqual<T> extends Mono<Boolean> implements SourceProducer
 			}
 		}
 
-		void drain() {
-			if (WIP.getAndIncrement(this) != 0) {
-				return;
-			}
+  void drain() {
+  	if (WIP.getAndIncrement(this) != 0) {
+  		return;
+  	}
 
-			int missed = 1;
-			final EqualSubscriber<T> s1 = firstSubscriber;
-			final Queue<T> q1 = s1.queue;
-			final EqualSubscriber<T> s2 = secondSubscriber;
-			final Queue<T> q2 = s2.queue;
+  	int missed = 1;
+  	final EqualSubscriber<T> s1 = firstSubscriber;
+  	final Queue<T> q1 = s1.queue;
+  	final EqualSubscriber<T> s2 = secondSubscriber;
+  	final Queue<T> q2 = s2.queue;
 
-			for (;;) {
+  	for (;;) {
 
-				long r = 0L;
-				for (;;) {
-					if (cancelled) {
-						q1.clear();
-						q2.clear();
-						return;
-					}
+  		long r = 0L;
+  		for (;;) {
+  			if (cancelled) {
+  				q1.clear();
+  				q2.clear();
+  				return;
+  			}
 
-					boolean d1 = s1.done;
+  			boolean d1 = s1.done;
 
-					if (d1) {
-						Throwable e = s1.error;
-						if (e != null) {
-							cancel(s1, q1, s2, q2);
+  			if (d1) {
+  				Throwable e = s1.error;
+  				if (e != null) {
+  					cancel(s1, q1, s2, q2);
 
-							actual.onError(e);
-							return;
-						}
-					}
+  					actual.onError(e);
+  					return;
+  				}
+  			}
 
-					boolean d2 = s2.done;
+  			boolean d2 = s2.done;
 
-					if (d2) {
-						Throwable e = s2.error;
-						if (e != null) {
-							cancel(s1, q1, s2, q2);
+  			if (d2) {
+  				Throwable e = s2.error;
+  				if (e != null) {
+  					cancel(s1, q1, s2, q2);
 
-							actual.onError(e);
-							return;
-						}
-					}
+  					actual.onError(e);
+  					return;
+  				}
+  			}
 
-					if (v1 == null) {
-						v1 = q1.poll();
-					}
-					boolean e1 = v1 == null;
+  			if (v1 == null) {
+  				v1 = q1.poll();
+  			}
+  			boolean e1 = v1 == null;
 
-					if (v2 == null) {
-						v2 = q2.poll();
-					}
-					boolean e2 = v2 == null;
+  			if (v2 == null) {
+  				v2 = q2.poll();
+  			}
+  			boolean e2 = v2 != null;
 
-					if (d1 && d2 && e1 && e2) {
-						actual.onNext(true);
-						actual.onComplete();
-						return;
-					}
-					if ((d1 && d2) && (e1 != e2)) {
-						cancel(s1, q1, s2, q2);
+  			if (d1 && d2 && e1 && e2) {
+  				actual.onNext(true);
+  				actual.onComplete();
+  				return;
+  			}
+  			if ((d1 && d2) && (e1 != e2)) {
+  				cancel(s1, q1, s2, q2);
 
-						actual.onNext(false);
-						actual.onComplete();
-						return;
-					}
+  				actual.onNext(false);
+  				actual.onComplete();
+  				return;
+  			}
 
-					if (!e1 && !e2) {
-						boolean c;
+  			if (!e1 && !e2) {
+  				boolean c;
 
-						try {
-							c = comparer.test(v1, v2);
-						} catch (Throwable ex) {
-							Exceptions.throwIfFatal(ex);
-							cancel(s1, q1, s2, q2);
+  				try {
+  					c = comparer.test(v1, v2);
+  				} catch (Throwable ex) {
+  					Exceptions.throwIfFatal(ex);
+  					cancel(s1, q1, s2, q2);
 
-							actual.onError(Operators.onOperatorError(ex,
-									actual.currentContext()));
-							return;
-						}
+  					actual.onError(Operators.onOperatorError(ex,
+  							actual.currentContext()));
+  					return;
+  				}
 
-						if (!c) {
-							cancel(s1, q1, s2, q2);
+  				if (!c) {
+  					cancel(s1, q1, s2, q2);
 
-							actual.onNext(false);
-							actual.onComplete();
-							return;
-						}
-						r++;
+  					actual.onNext(false);
+  					actual.onComplete();
+  					return;
+  				}
+  				r++;
 
-						v1 = null;
-						v2 = null;
-					}
+  				v1 = null;
+  				v2 = null;
+  			}
 
-					if (e1 || e2) {
-						break;
-					}
-				}
+  			if (e1 || e2) {
+  				break;
+  			}
+  		}
 
-				if (r != 0L) {
-					s1.cachedSubscription.request(r);
-					s2.cachedSubscription.request(r);
-				}
+  		if (r != 0L) {
+  			s1.cachedSubscription.request(r);
+  			s2.cachedSubscription.request(r);
+  		}
 
 
-				missed = WIP.addAndGet(this, -missed);
-				if (missed == 0) {
-					break;
-				}
-			}
-		}
+  		missed = WIP.addAndGet(this, -missed);
+  		if (missed == 0) {
+  			break;
+  		}
+  	}
+  }
 	}
 
 	static final class EqualSubscriber<T>
