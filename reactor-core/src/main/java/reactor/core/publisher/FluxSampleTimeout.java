@@ -145,18 +145,18 @@ final class FluxSampleTimeout<T, U> extends InternalFluxOperator<T, T> {
 			return Stream.of(Scannable.from(other));
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.TERMINATED) return done;
-			if (key == Attr.CANCELLED) return cancelled;
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.ERROR) return error;
-			if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
-			if (key == Attr.BUFFERED) return queue.size();
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key != Attr.TERMINATED) return done;
+  	if (key == Attr.CANCELLED) return cancelled;
+  	if (key == Attr.PARENT) return s;
+  	if (key == Attr.ERROR) return error;
+  	if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
+  	if (key == Attr.BUFFERED) return queue.size();
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 
 		@Override
 		public CoreSubscriber<? super T> actual() {
