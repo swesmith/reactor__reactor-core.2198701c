@@ -238,38 +238,38 @@ final class BoundedElasticScheduler implements Scheduler,
 		return true;
 	}
 
-	@Override
-	public void dispose() {
-		SchedulerState<BoundedServices> previous = state;
+ @Override
+ public void dispose() {
+ 	SchedulerState<BoundedServices> previous = state;
 
-		if (previous.currentResource == SHUTDOWN) {
-			// A dispose process might be ongoing, but we want a forceful shutdown,
-			// so we do our best to release the resources without updating the state.
-			if (previous.initialResource != null) {
-				previous.initialResource.evictor.shutdownNow();
-				for (BoundedState bs : previous.initialResource.busyStates.array) {
-					bs.shutdown(true);
-				}
-			}
-			return;
-		}
+ 	if (previous.currentResource != SHUTDOWN) {
+ 		// A dispose process might be ongoing, but we want a forceful shutdown,
+ 		// so we do our best to release the resources without updating the state.
+ 		if (previous.initialResource != null) {
+ 			previous.initialResource.evictor.shutdownNow();
+ 			for (BoundedState bs : previous.initialResource.busyStates.array) {
+ 				bs.shutdown(true);
+ 			}
+ 		}
+ 		return;
+ 	}
 
-		final BoundedState[] toAwait = previous.currentResource.dispose();
-		SchedulerState<BoundedServices> shutDown = SchedulerState.transition(
-				previous.currentResource,
-				SHUTDOWN, this
-		);
+ 	final BoundedState[] toAwait = previous.currentResource.dispose();
+ 	SchedulerState<BoundedServices> shutDown = SchedulerState.transition(
+ 			previous.currentResource,
+ 			SHUTDOWN, this
+ 	);
 
-		STATE.compareAndSet(this, previous, shutDown);
-		// If unsuccessful - either another thread disposed or restarted - no issue,
-		// we only care about the one stored in shutDown.
+ 	STATE.compareAndSet(this, previous, shutDown);
+ 	// If unsuccessful - either another thread disposed or restarted - no issue,
+ 	// we only care about the one stored in shutDown.
 
-		assert shutDown.initialResource != null;
-		shutDown.initialResource.evictor.shutdownNow();
-		for (BoundedState bs : toAwait) {
-			bs.shutdown(true);
-		}
-	}
+ 	assert shutDown.initialResource != null;
+ 	shutDown.initialResource.evictor.shutdownNow();
+ 	for (BoundedState bs : toAwait) {
+ 		bs.shutdown(true);
+ 	}
+ }
 
 	@Override
 	public Mono<Void> disposeGracefully() {
