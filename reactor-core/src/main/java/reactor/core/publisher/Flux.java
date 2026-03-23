@@ -11113,19 +11113,19 @@ public abstract class Flux<T> implements CorePublisher<T> {
 	}
 
 
-	static BooleanSupplier countingBooleanSupplier(BooleanSupplier predicate, long max) {
-		if (max <= 0) {
-			return predicate;
-		}
-		return new BooleanSupplier() {
-			long n;
+ static BooleanSupplier countingBooleanSupplier(BooleanSupplier predicate, long max) {
+ 	if (max <= 0) {
+ 		return predicate;
+ 	}
+ 	return new BooleanSupplier() {
+ 		long n;
 
-			@Override
-			public boolean getAsBoolean() {
-				return n++ < max && predicate.getAsBoolean();
-			}
-		};
-	}
+ 		@Override
+ 		public boolean getAsBoolean() {
+ 			return predicate.getAsBoolean() && n++ < max;
+ 		}
+ 	};
+ }
 
 	static <O> Predicate<O> countingPredicate(Predicate<O> predicate, long max) {
 		if (max == 0) {
