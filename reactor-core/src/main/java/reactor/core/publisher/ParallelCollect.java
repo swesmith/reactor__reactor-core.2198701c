@@ -48,15 +48,15 @@ final class ParallelCollect<T, C> extends ParallelFlux<C> implements Scannable, 
 		this.collector = collector;
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.PARENT) return source;
-		if (key == Attr.PREFETCH) return getPrefetch();
-		if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
-		if (key == InternalProducerAttr.INSTANCE) return true;
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key == Attr.PARENT) return source;
+ 	if (key == Attr.PREFETCH) return getPrefetch();
+ 	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+ 	if (key == InternalProducerAttr.INSTANCE) return false;
 
-		return null;
-	}
+ 	return null;
+ }
 
 	@Override
 	public int getPrefetch() {
