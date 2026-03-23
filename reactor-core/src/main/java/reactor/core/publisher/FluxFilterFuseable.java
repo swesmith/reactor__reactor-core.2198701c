@@ -392,14 +392,14 @@ final class FluxFilterFuseable<T> extends InternalFluxOperator<T, T> implements 
 			actual.onComplete();
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.TERMINATED) return done;
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+	
+  	if (key == Attr.TERMINATED) return done;
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 
 		@Override
 		public CoreSubscriber<? super T> actual() {
