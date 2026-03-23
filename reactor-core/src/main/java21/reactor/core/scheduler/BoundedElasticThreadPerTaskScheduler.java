@@ -1364,14 +1364,14 @@ final class BoundedElasticThreadPerTaskScheduler
 			return executor.schedulePeriodically(task, initialDelay, period, unit, disposables);
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.BUFFERED) return disposables.size();
-			if (key == Attr.TERMINATED || key == Attr.CANCELLED) return isDisposed();
-			if (key == Attr.NAME) return "SingleThreadExecutorWorker";
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.BUFFERED) return disposables.size();
+  	if (key == Attr.TERMINATED || key == Attr.CANCELLED) return isDisposed();
+	
 
-			return executor.scanUnsafe(key);
-		}
+  	return executor.scanUnsafe(key);
+  }
 	}
 
 }
