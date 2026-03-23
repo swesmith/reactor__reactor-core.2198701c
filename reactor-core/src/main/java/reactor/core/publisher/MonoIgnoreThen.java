@@ -283,7 +283,7 @@ final class MonoIgnoreThen<T> extends Mono<T> implements Scannable {
             this.actual.onError(t);
         }
 
-		void complete(T value) {
+  void complete(T value) {
             for (; ; ) {
                 int s = this.state;
                 if (isCancelled(s)) {
@@ -300,7 +300,7 @@ final class MonoIgnoreThen<T> extends Mono<T> implements Scannable {
                 }
 
                 this.value = value;
-                if (STATE.compareAndSet(this, s, s | (HAS_VALUE | HAS_COMPLETION))) {
+                if (STATE.compareAndSet(this, s, s | (HAS_COMPLETION | HAS_VALUE))) {
                     return;
                 }
             }
