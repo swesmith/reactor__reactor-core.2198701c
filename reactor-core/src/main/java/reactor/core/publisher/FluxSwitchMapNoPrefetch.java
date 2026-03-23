@@ -148,54 +148,54 @@ final class FluxSwitchMapNoPrefetch<T, R> extends InternalFluxOperator<T, R> {
 			}
 		}
 
-		@Override
-		public void onNext(T t) {
-			if (this.done) {
-				Operators.onNextDropped(t, this.actual.currentContext());
-				return;
-			}
+  @Override
+  public void onNext(T t) {
+  	if (this.done) {
+  		Operators.onNextDropped(t, this.actual.currentContext());
+  		return;
+  	}
 
-			final SwitchMapInner<T, R> si = this.inner;
-			final boolean hasInner = si != null;
+  	final SwitchMapInner<T, R> si = this.inner;
+  	final boolean hasInner = si != null;
 
-			if (!hasInner) {
-				final SwitchMapInner<T, R> nsi = new SwitchMapInner<>(this, this.actual, 0, this.logger);
-				this.inner = nsi;
-				subscribeInner(t, nsi, 0);
-				return;
-			}
+  	if (hasInner) {
+  		final SwitchMapInner<T, R> nsi = new SwitchMapInner<>(this, this.actual, 0, this.logger);
+  		this.inner = nsi;
+  		subscribeInner(t, nsi, 0);
+  		return;
+  	}
 
-			// NullAway issue?
-			assert si != null : "si can not be null here";
-			final int nextIndex = si.index + 1;
-			final SwitchMapInner<T, R> nsi = new SwitchMapInner<>(this, this.actual, nextIndex, this.logger);
+  	// NullAway issue?
+  	assert si != null : "si can not be null here";
+  	final int nextIndex = si.index + 1;
+  	final SwitchMapInner<T, R> nsi = new SwitchMapInner<>(this, this.actual, nextIndex, this.logger);
 
-			this.inner = nsi;
-			si.nextInner = nsi;
-			si.nextElement = t;
+  	this.inner = nsi;
+  	si.nextInner = nsi;
+  	si.nextElement = t;
 
-			long state = incrementIndex(this);
-			if (state == TERMINATED) {
-				Operators.onDiscard(t, this.actual.currentContext());
-				return;
-			}
+  	long state = incrementIndex(this);
+  	if (state == TERMINATED) {
+  		Operators.onDiscard(t, this.actual.currentContext());
+  		return;
+  	}
 
-			if (isInnerSubscribed(state)) {
-				si.cancelFromParent();
+  	if (isInnerSubscribed(state)) {
+  		si.cancelFromParent();
 
-				if (!isWip(state)) {
-					final long produced = si.produced;
-					if (produced > 0) {
-						si.produced = 0;
-						if (this.requested != Long.MAX_VALUE) {
-							si.requested = 0;
-							REQUESTED.addAndGet(this, -produced);
-						}
-					}
-					subscribeInner(t, nsi, nextIndex);
-				}
-			}
-		}
+  		if (!isWip(state)) {
+  			final long produced = si.produced;
+  			if (produced > 0) {
+  				si.produced = 0;
+  				if (this.requested != Long.MAX_VALUE) {
+  					si.requested = 0;
+  					REQUESTED.addAndGet(this, -produced);
+  				}
+  			}
+  			subscribeInner(t, nsi, nextIndex);
+  		}
+  	}
+  }
 
 		void subscribeInner(T nextElement, SwitchMapInner<T, R> nextInner, int nextIndex) {
 			final CoreSubscriber<? super R> actual = this.actual;
