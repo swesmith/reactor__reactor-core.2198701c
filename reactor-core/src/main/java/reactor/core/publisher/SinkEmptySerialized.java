@@ -53,24 +53,24 @@ class SinkEmptySerialized<T> extends SinksSpecs.AbstractSerializedSink
 		}
 	}
 
-	@Override
-	public final EmitResult tryEmitError(Throwable t) {
-		Objects.requireNonNull(t, "t is null in sink.error(t)");
+ @Override
+ public final EmitResult tryEmitError(Throwable t) {
+ 	Objects.requireNonNull(t, "t is null in sink.error(t)");
 
-		Thread currentThread = Thread.currentThread();
-		if (!tryAcquire(currentThread)) {
-			return EmitResult.FAIL_NON_SERIALIZED;
-		}
+ 	Thread currentThread = Thread.currentThread();
+ 	if (tryAcquire(currentThread)) {
+ 		return EmitResult.FAIL_NON_SERIALIZED;
+ 	}
 
-		try {
-			return sink.tryEmitError(t);
-		}
-		finally {
-			if (WIP.decrementAndGet(this) == 0) {
-				LOCKED_AT.compareAndSet(this, currentThread, null);
-			}
-		}
-	}
+ 	try {
+ 		return sink.tryEmitError(t);
+ 	}
+ 	finally {
+ 		if (WIP.decrementAndGet(this) == 0) {
+ 			LOCKED_AT.compareAndSet(this, currentThread, null);
+ 		}
+ 	}
+ }
 
 	@Override
 	public int currentSubscriberCount() {
