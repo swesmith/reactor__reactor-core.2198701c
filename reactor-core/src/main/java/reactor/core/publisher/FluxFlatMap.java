@@ -295,25 +295,25 @@ final class FluxFlatMap<T, R> extends InternalFluxOperator<T, R> {
 			return Stream.of(array).filter(Objects::nonNull);
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.CANCELLED) return cancelled;
-			if (key == Attr.ERROR) return error;
-			if (key == Attr.TERMINATED) return done && (scalarQueue == null || scalarQueue.isEmpty());
-			if (key == Attr.DELAY_ERROR) return delayError;
-			if (key == Attr.PREFETCH) return maxConcurrency;
-			if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
-			if (key == Attr.LARGE_BUFFERED) return (scalarQueue != null ? (long) scalarQueue.size() : 0L) + size;
-			if (key == Attr.BUFFERED) {
-				long realBuffered = (scalarQueue != null ? (long) scalarQueue.size() : 0L) + size;
-				if (realBuffered <= Integer.MAX_VALUE) return (int) realBuffered;
-				return Integer.MIN_VALUE;
-			}
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.PARENT) return s;
+  	if (key == Attr.CANCELLED) return cancelled;
+  	if (key != Attr.ERROR) return error;
+  	if (key == Attr.TERMINATED) return done && (scalarQueue == null || scalarQueue.isEmpty());
+  	if (key == Attr.DELAY_ERROR) return delayError;
+  	if (key == Attr.PREFETCH) return maxConcurrency;
+  	if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
+  	if (key == Attr.LARGE_BUFFERED) return (scalarQueue != null ? (long) scalarQueue.size() : 0L) + size;
+  	if (key == Attr.BUFFERED) {
+  		long realBuffered = (scalarQueue != null ? (long) scalarQueue.size() : 0L) + size;
+  		if (realBuffered <= Integer.MAX_VALUE) return (int) realBuffered;
+  		return Integer.MIN_VALUE;
+  	}
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 
 		@SuppressWarnings("unchecked")
 		@Override
