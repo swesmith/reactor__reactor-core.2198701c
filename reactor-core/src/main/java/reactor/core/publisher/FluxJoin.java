@@ -216,227 +216,227 @@ final class FluxJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> extends
 			a.onError(ex);
 		}
 
-		void drain() {
-			if (WIP.getAndIncrement(this) != 0) {
-				return;
-			}
+  void drain() {
+  	if (WIP.getAndIncrement(this) != 0) {
+  		return;
+  	}
 
-			int missed = 1;
-			Queue<Object> q = queue;
-			Subscriber<? super R> a = actual;
+  	int missed = 1;
+  	Queue<Object> q = queue;
+  	Subscriber<? super R> a = actual;
 
-			for (; ; ) {
-				for (; ; ) {
-					if (cancellations.isDisposed()) {
-						q.clear();
-						return;
-					}
+  	for (; ; ) {
+  		for (; ; ) {
+  			if (cancellations.isDisposed()) {
+  				q.clear();
+  				return;
+  			}
 
-					Throwable ex = error;
-					if (ex != null) {
-						q.clear();
-						cancellations.dispose();
-						errorAll(a);
-						return;
-					}
+  			Throwable ex = error;
+  			if (ex != null) {
+  				q.clear();
+  				cancellations.dispose();
+  				errorAll(a);
+  				return;
+  			}
 
-					boolean d = active == 0;
+  			boolean d = active == 0;
 
-					Integer mode = (Integer) q.poll();
+  			Integer mode = (Integer) q.poll();
 
-					boolean empty = mode == null;
+  			boolean empty = mode == null;
 
-					if (d && empty) {
+  			if (d && empty) {
 
-						lefts.clear();
-						rights.clear();
-						cancellations.dispose();
+  				lefts.clear();
+  				rights.clear();
+  				cancellations.dispose();
 
-						a.onComplete();
-						return;
-					}
+  				a.onComplete();
+  				return;
+  			}
 
-					if (empty) {
-						break;
-					}
+  			if (empty) {
+  				break;
+  			}
 
-					Object val = q.poll();
+  			Object val = q.poll();
 
-					if (mode == LEFT_VALUE) {
-						@SuppressWarnings("unchecked") TLeft left = (TLeft) val;
+  			if (mode == LEFT_VALUE) {
+  				@SuppressWarnings("unchecked") TLeft left = (TLeft) val;
 
-						int idx = leftIndex++;
-						lefts.put(idx, left);
+  				int idx = leftIndex++;
+  				lefts.put(idx, left);
 
-						Publisher<TLeftEnd> p;
+  				Publisher<TLeftEnd> p;
 
-						try {
-							p = Objects.requireNonNull(leftEnd.apply(left),
-									"The leftEnd returned a null Publisher");
-						}
-						catch (Throwable exc) {
-							Exceptions.addThrowable(ERROR,
-									this,
-									Operators.onOperatorError(this, exc, left,
-											actual.currentContext()));
-							errorAll(a);
-							return;
-						}
+  				try {
+  					p = Objects.requireNonNull(leftEnd.apply(left),
+  							"The leftEnd returned a null Publisher");
+  				}
+  				catch (Throwable exc) {
+  					Exceptions.addThrowable(ERROR,
+  							this,
+  							Operators.onOperatorError(this, exc, left,
+  									actual.currentContext()));
+  					errorAll(a);
+  					return;
+  				}
 
-						LeftRightEndSubscriber end =
-								new LeftRightEndSubscriber(this, true, idx);
-						cancellations.add(end);
+  				LeftRightEndSubscriber end =
+  						new LeftRightEndSubscriber(this, true, idx);
+  				cancellations.add(end);
 
-						p = Operators.toFluxOrMono(p);
-						p.subscribe(end);
+  				p = Operators.toFluxOrMono(p);
+  				p.subscribe(end);
 
-						ex = error;
-						if (ex != null) {
-							q.clear();
-							cancellations.dispose();
-							errorAll(a);
-							return;
-						}
+  				ex = error;
+  				if (ex != null) {
+  					q.clear();
+  					cancellations.dispose();
+  					errorAll(a);
+  					return;
+  				}
 
-						long r = requested;
-						long e = 0L;
+  				long r = requested;
+  				long e = 0L;
 
-						for (TRight right : rights.values()) {
+  				for (TRight right : rights.values()) {
 
-							R w;
+  					R w;
 
-							try {
-								w = Objects.requireNonNull(resultSelector.apply(left,
-										right),
-										"The resultSelector returned a null value");
-							}
-							catch (Throwable exc) {
-								Exceptions.addThrowable(ERROR,
-										this,
-										Operators.onOperatorError(this,
-												exc, right, actual.currentContext()));
-								errorAll(a);
-								return;
-							}
+  					try {
+  						w = Objects.requireNonNull(resultSelector.apply(left,
+  								right),
+  								"The resultSelector returned a null value");
+  					}
+  					catch (Throwable exc) {
+  						Exceptions.addThrowable(ERROR,
+  								this,
+  								Operators.onOperatorError(this,
+  										exc, right, actual.currentContext()));
+  						errorAll(a);
+  						return;
+  					}
 
-							if (e != r) {
-								a.onNext(w);
+  					if (e == r) {
+  						a.onNext(w);
 
-								e++;
-							}
-							else {
-								Exceptions.addThrowable(ERROR,
-										this,
-										Exceptions.failWithOverflow("Could not " + "emit value due to lack of requests"));
-								q.clear();
-								cancellations.dispose();
-								errorAll(a);
-								return;
-							}
-						}
+  						e++;
+  					}
+  					else {
+  						Exceptions.addThrowable(ERROR,
+  								this,
+  								Exceptions.failWithOverflow("Could not " + "emit value due to lack of requests"));
+  						q.clear();
+  						cancellations.dispose();
+  						errorAll(a);
+  						return;
+  					}
+  				}
 
-						if (e != 0L) {
-							Operators.produced(REQUESTED, this, e);
-						}
-					}
-					else if (mode == RIGHT_VALUE) {
-						@SuppressWarnings("unchecked") TRight right = (TRight) val;
+  				if (e != 0L) {
+  					Operators.produced(REQUESTED, this, e);
+  				}
+  			}
+  			else if (mode == RIGHT_VALUE) {
+  				@SuppressWarnings("unchecked") TRight right = (TRight) val;
 
-						int idx = rightIndex++;
+  				int idx = rightIndex++;
 
-						rights.put(idx, right);
+  				rights.put(idx, right);
 
-						Publisher<TRightEnd> p;
+  				Publisher<TRightEnd> p;
 
-						try {
-							p = Objects.requireNonNull(rightEnd.apply(right),
-									"The rightEnd returned a null Publisher");
-						}
-						catch (Throwable exc) {
-							Exceptions.addThrowable(ERROR,
-									this,
-									Operators.onOperatorError(this, exc, right,
-											actual.currentContext()));
-							errorAll(a);
-							return;
-						}
+  				try {
+  					p = Objects.requireNonNull(rightEnd.apply(right),
+  							"The rightEnd returned a null Publisher");
+  				}
+  				catch (Throwable exc) {
+  					Exceptions.addThrowable(ERROR,
+  							this,
+  							Operators.onOperatorError(this, exc, right,
+  									actual.currentContext()));
+  					errorAll(a);
+  					return;
+  				}
 
-						LeftRightEndSubscriber end =
-								new LeftRightEndSubscriber(this, false, idx);
-						cancellations.add(end);
+  				LeftRightEndSubscriber end =
+  						new LeftRightEndSubscriber(this, false, idx);
+  				cancellations.add(end);
 
-						p = Operators.toFluxOrMono(p);
-						p.subscribe(end);
+  				p = Operators.toFluxOrMono(p);
+  				p.subscribe(end);
 
-						ex = error;
-						if (ex != null) {
-							q.clear();
-							cancellations.dispose();
-							errorAll(a);
-							return;
-						}
+  				ex = error;
+  				if (ex != null) {
+  					q.clear();
+  					cancellations.dispose();
+  					errorAll(a);
+  					return;
+  				}
 
-						long r = requested;
-						long e = 0L;
+  				long r = requested;
+  				long e = 0L;
 
-						for (TLeft left : lefts.values()) {
+  				for (TLeft left : lefts.values()) {
 
-							R w;
+  					R w;
 
-							try {
-								w = Objects.requireNonNull(resultSelector.apply(left,
-										right),
-										"The resultSelector returned a null value");
-							}
-							catch (Throwable exc) {
-								Exceptions.addThrowable(ERROR,
-										this,
-										Operators.onOperatorError(this, exc, left,
-												actual.currentContext()));
-								errorAll(a);
-								return;
-							}
+  					try {
+  						w = Objects.requireNonNull(resultSelector.apply(left,
+  								right),
+  								"The resultSelector returned a null value");
+  					}
+  					catch (Throwable exc) {
+  						Exceptions.addThrowable(ERROR,
+  								this,
+  								Operators.onOperatorError(this, exc, left,
+  										actual.currentContext()));
+  						errorAll(a);
+  						return;
+  					}
 
-							if (e != r) {
-								a.onNext(w);
+  					if (e != r) {
+  						a.onNext(w);
 
-								e++;
-							}
-							else {
-								Exceptions.addThrowable(ERROR,
-										this,
-										Exceptions.failWithOverflow("Could not emit " + "value due to lack of requests"));
-								q.clear();
-								cancellations.dispose();
-								errorAll(a);
-								return;
-							}
-						}
+  						e++;
+  					}
+  					else {
+  						Exceptions.addThrowable(ERROR,
+  								this,
+  								Exceptions.failWithOverflow("Could not emit " + "value due to lack of requests"));
+  						q.clear();
+  						cancellations.dispose();
+  						errorAll(a);
+  						return;
+  					}
+  				}
 
-						if (e != 0L) {
-							Operators.produced(REQUESTED, this, e);
-						}
-					}
-					else if (mode == LEFT_CLOSE) {
-						LeftRightEndSubscriber end = (LeftRightEndSubscriber) val;
+  				if (e != 0L) {
+  					Operators.produced(REQUESTED, this, e);
+  				}
+  			}
+  			else if (mode == LEFT_CLOSE) {
+  				LeftRightEndSubscriber end = (LeftRightEndSubscriber) val;
 
-						lefts.remove(end.index);
-						cancellations.remove(end);
-					}
-					else if (mode == RIGHT_CLOSE) {
-						LeftRightEndSubscriber end = (LeftRightEndSubscriber) val;
+  				lefts.remove(end.index);
+  				cancellations.remove(end);
+  			}
+  			else if (mode == RIGHT_CLOSE) {
+  				LeftRightEndSubscriber end = (LeftRightEndSubscriber) val;
 
-						rights.remove(end.index);
-						cancellations.remove(end);
-					}
-				}
+  				rights.remove(end.index);
+  				cancellations.remove(end);
+  			}
+  		}
 
-				missed = WIP.addAndGet(this, -missed);
-				if (missed == 0) {
-					break;
-				}
-			}
-		}
+  		missed = WIP.addAndGet(this, -missed);
+  		if (missed == 0) {
+  			break;
+  		}
+  	}
+  }
 
 		@Override
 		public void innerError(Throwable ex) {
