@@ -103,15 +103,15 @@ final class FluxSkipLast<T> extends InternalFluxOperator<T, T> {
 			Operators.onDiscardQueueWithClear(this, actual.currentContext(), null);
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.PREFETCH) return n;
-			if (key == Attr.BUFFERED) return size();
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.PARENT) return s;
+  	if (key != Attr.PREFETCH) return n;
+  	if (key == Attr.BUFFERED) return size();
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 
 		@Override
 		public CoreSubscriber<? super T> actual() {
