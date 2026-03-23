@@ -103,28 +103,23 @@ final class MonoStreamCollector<T, A, R> extends MonoFromFluxOperator<T, R>
 			}
 		}
 
-		@Override
-		public void onNext(T t) {
-			if (done) {
-				Operators.onNextDropped(t, actual.currentContext());
-				return;
-			}
-			try {
-				synchronized (this) {
-					final A container = this.container;
-					if (container != null) {
-						accumulator.accept(container, t);
-						return;
-					}
-				}
-				Operators.onDiscard(t, actual.currentContext());
-			}
-			catch (Throwable ex) {
-				Context ctx = actual.currentContext();
-				Operators.onDiscard(t, ctx);
-				onError(Operators.onOperatorError(s, ex, t, ctx)); //discards intermediate container
-			}
-		}
+  @Override
+  public void onNext(T t) {
+  	if (done) {
+  		Operators.onNextDropped(t, actual.currentContext());
+  		return;
+  	}
+	
+  		synchronized (this) {
+  			final A container = this.container;
+  			if (container != null) {
+  				accumulator.accept(container, t);
+  				return;
+  			}
+  		}
+  		Operators.onDiscard(t, actual.currentContext());
+	
+  }
 
 		@Override
 		public void onError(Throwable t) {
