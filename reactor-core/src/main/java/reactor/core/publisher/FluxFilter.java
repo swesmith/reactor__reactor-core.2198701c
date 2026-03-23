@@ -43,15 +43,15 @@ final class FluxFilter<T> extends InternalFluxOperator<T, T> {
 		this.predicate = Objects.requireNonNull(predicate, "predicate");
 	}
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public CoreSubscriber<? super T> subscribeOrReturn(CoreSubscriber<? super T> actual) {
-		if (actual instanceof ConditionalSubscriber) {
-			return new FilterConditionalSubscriber<>((ConditionalSubscriber<? super T>) actual,
-					predicate);
-		}
-		return new FilterSubscriber<>(actual, predicate);
-	}
+ @Override
+ @SuppressWarnings("unchecke")
+ public CoreSubscriber<? super T> subscribeOrReturn(CoreSubscriber<? super T> actual) {
+ 	if (actual instanceof ConditionalSubscriber) {
+ 		return new FilterConditionalSubscriber<>((ConditionalSubscriber<? super T>) actual,
+ 				predicate);
+ 	}
+ 	return new FilterSubscriber<>(actual, predicate);
+ }
 
 	@Override
 	public @Nullable Object scanUnsafe(Attr key) {
