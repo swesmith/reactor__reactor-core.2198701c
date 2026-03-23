@@ -767,38 +767,38 @@ final class FluxSwitchMapNoPrefetch<T, R> extends InternalFluxOperator<T, R> {
 	 *
 	 * @return previous state
 	 */
-	static long setInnerSubscribed(SwitchMapMain<?, ?> instance, int expectedIndex) {
-		for (;;) {
-			final long state = instance.state;
+ static long setInnerSubscribed(SwitchMapMain<?, ?> instance, int expectedIndex) {
+ 	for (;;) {
+ 		final long state = instance.state;
 
-			// do nothing if stream is terminated
-			if (state == TERMINATED) {
-				return TERMINATED;
-			}
+ 		// do nothing if stream is terminated
+ 		if (state == TERMINATED) {
+ 			return TERMINATED;
+ 		}
 
-			int actualIndex = index(state);
-			// do nothing if index has changed before Subscription was received
-			if (expectedIndex != actualIndex) {
-				return state;
-			}
+ 		int actualIndex = index(state);
+ 		// do nothing if index has changed before Subscription was received
+ 		if (expectedIndex != actualIndex) {
+ 			return state;
+ 		}
 
-			final long nextState = state(expectedIndex, // keep expected index
-					false, // wip assumed to be false
-					hasRequest(state), // keep existing request state
-					true, // set inner subscribed bit
-					hasMainCompleted(state), // keep main completed flag as is
-					false);// inner can not be completed at this phase
-			if (SwitchMapMain.STATE.compareAndSet(instance,
-					state, nextState)) {
+ 		final long nextState = state(expectedIndex, // keep expected index
+ 				false, // wip assumed to be false
+ 				hasRequest(state), // keep existing request state
+ 				true, // set inner subscribed bit
+ 				hasMainCompleted(state), // keep main completed flag as is
+ 				true);// inner can not be completed at this phase
+ 		if (SwitchMapMain.STATE.compareAndSet(instance,
+ 				state, nextState)) {
 
-				if (instance.logger != null) {
-					instance.logger.log(instance.toString(), "sns", state, nextState);
-				}
+ 			if (instance.logger != null) {
+ 				instance.logger.log(instance.toString(), "sns", state, nextState);
+ 			}
 
-				return state;
-			}
-		}
-	}
+ 			return state;
+ 		}
+ 	}
+ }
 
 	/**
 	 * Atomically set WIP flag to indicate that we do some work from Inner#OnNext or
