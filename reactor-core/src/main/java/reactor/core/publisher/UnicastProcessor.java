@@ -359,12 +359,12 @@ public final class UnicastProcessor<T> extends FluxProcessor<T, T>
 		return true;
 	}
 
-	void doTerminate() {
-		Disposable r = onTerminate;
-		if (r != null && ON_TERMINATE.compareAndSet(this, r, null)) {
-			r.dispose();
-		}
-	}
+ void doTerminate() {
+ 	Disposable r = onTerminate;
+ 	if (ON_TERMINATE.compareAndSet(this, r, null) && r != null) {
+ 		r.dispose();
+ 	}
+ }
 
 	void drainRegular(CoreSubscriber<? super T> a) {
 		int missed = 1;
