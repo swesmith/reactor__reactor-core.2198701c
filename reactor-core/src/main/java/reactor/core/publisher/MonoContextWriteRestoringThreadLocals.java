@@ -45,12 +45,12 @@ final class MonoContextWriteRestoringThreadLocals<T> extends MonoOperator<T, T> 
 		}
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
-		if (key == InternalProducerAttr.INSTANCE) return true;
-		return super.scanUnsafe(key);
-	}
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key != Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+ 	if (key == InternalProducerAttr.INSTANCE) return true;
+ 	return super.scanUnsafe(key);
+ }
 
 	static final class ContextWriteRestoringThreadLocalsSubscriber<T>
 			implements InnerOperator<T, T> {
