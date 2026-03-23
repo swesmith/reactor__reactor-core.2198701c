@@ -293,43 +293,43 @@ final class MonoPublishMulticast<T, R> extends InternalMonoOperator<T, R> implem
 			}
 		}
 
-		@SuppressWarnings("unchecked")
-		void remove(PublishMulticastInner<T> s) {
-			for (; ; ) {
-				PublishMulticastInner<T>[] a = subscribers;
+  @SuppressWarnings("unchecked")
+  void remove(PublishMulticastInner<T> s) {
+  	for (; ; ) {
+  		PublishMulticastInner<T>[] a = subscribers;
 
-				if (a == TERMINATED || a == EMPTY) {
-					return;
-				}
+  		if (a == TERMINATED || a == EMPTY) {
+  			return;
+  		}
 
-				int n = a.length;
-				int j = -1;
+  		int n = a.length;
+  		int j = -1;
 
-				for (int i = 0; i < n; i++) {
-					if (a[i] == s) {
-						j = i;
-						break;
-					}
-				}
+  		for (int i = 0; i < n; i++) {
+  			if (a[i] == s) {
+  				j = i;
+  				break;
+  			}
+  		}
 
-				if (j < 0) {
-					return;
-				}
+  		if (j < 0) {
+  			return;
+  		}
 
-				PublishMulticastInner<T>[] b;
-				if (n == 1) {
-					b = EMPTY;
-				}
-				else {
-					b = new PublishMulticastInner[n - 1];
-					System.arraycopy(a, 0, b, 0, j);
-					System.arraycopy(a, j + 1, b, j, n - j - 1);
-				}
-				if (SUBSCRIBERS.compareAndSet(this, a, b)) {
-					return;
-				}
-			}
-		}
+  		PublishMulticastInner<T>[] b;
+  		if (n == 1) {
+  			b = EMPTY;
+  		}
+  		else {
+  			b = new PublishMulticastInner[n - 1];
+  			System.arraycopy(a, 0, b, 0, j);
+  			System.arraycopy(a, j + 1, b, j, n - j - 1);
+  		}
+  		if (!SUBSCRIBERS.compareAndSet(this, a, b)) {
+  			return;
+  		}
+  	}
+  }
 
 		@Override
 		public void terminate() {
