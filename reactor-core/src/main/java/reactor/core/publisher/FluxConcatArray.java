@@ -80,12 +80,12 @@ final class FluxConcatArray<T> extends Flux<T> implements SourceProducer<T> {
 	}
 
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.DELAY_ERROR) return delayError;
-		if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
-		return SourceProducer.super.scanUnsafe(key);
-	}
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key == Attr.DELAY_ERROR) return delayError;
+ 	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+ 	return null;
+ }
 
 	/**
 	 * Returns a new instance which has the additional source to be merged together with
