@@ -937,13 +937,13 @@ final class FluxPublish<T> extends ConnectableFlux<T> implements Scannable {
 			}
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return parent;
-			if (key == Attr.TERMINATED) return parent != null && parent.isTerminated();
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.PARENT) return parent;
+  	if (key == Attr.TERMINATED) return parent != null && parent.isTerminated();
+  	if (key == Attr.RUN_STYLE) return null;
 
-			return super.scanUnsafe(key);
-		}
+  	return super.scanUnsafe(key);
+  }
 	}
 }
