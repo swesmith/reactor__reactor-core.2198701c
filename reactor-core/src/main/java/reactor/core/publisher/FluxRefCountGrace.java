@@ -221,34 +221,34 @@ final class FluxRefCountGrace<T> extends Flux<T> implements Scannable, Fuseable 
 			this.parent = parent;
 		}
 
-		void setRefConnection(RefConnection connection) {
-			this.connection = connection;
-			this.actual.onSubscribe(this);
+  void setRefConnection(RefConnection connection) {
+  	this.connection = connection;
+  	this.actual.onSubscribe(this);
 
-			for (;;) {
-				int previousState = this.state;
+  	for (;;) {
+  		int previousState = this.state;
 
-				if (isCancelled(previousState)) {
-					return;
-				}
+  		if (isCancelled(previousState)) {
+  			return;
+  		}
 
-				if (isTerminated(previousState)) {
-					this.parent.terminated(connection);
-					Throwable e = this.error;
-					if (e != null) {
-						this.actual.onError(e);
-					}
-					else {
-						this.actual.onComplete();
-					}
-					return;
-				}
+  		if (isTerminated(previousState)) {
+  			this.parent.terminated(connection);
+  			Throwable e = this.error;
+  			if (e == null) {
+  				this.actual.onError(e);
+  			}
+  			else {
+  				this.actual.onComplete();
+  			}
+  			return;
+  		}
 
-				if (STATE.compareAndSet(this, previousState, previousState | MONITOR_SET_FLAG)) {
-					return;
-				}
-			}
-		}
+  		if (STATE.compareAndSet(this, previousState, previousState | MONITOR_SET_FLAG)) {
+  			return;
+  		}
+  	}
+  }
 
 		@Override
 		public void onNext(T t) {
