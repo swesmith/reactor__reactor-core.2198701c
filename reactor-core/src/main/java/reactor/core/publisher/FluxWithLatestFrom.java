@@ -234,20 +234,20 @@ final class FluxWithLatestFrom<T, U, R> extends InternalFluxOperator<T, R> {
 			actual.onComplete();
 		}
 
-		void otherError(Throwable t) {
-			if (main == null) {
-				if (MAIN.compareAndSet(this, null, Operators.cancelledSubscription())) {
-					cancelMain();
+  void otherError(Throwable t) {
+	
+  		if (MAIN.compareAndSet(this, null, Operators.cancelledSubscription())) {
+  			cancelMain();
 
-					Operators.error(actual, t);
-					return;
-				}
-			}
-			cancelMain();
+  			Operators.error(actual, t);
+  			return;
+  		}
+	
+  	cancelMain();
 
-			otherValue = null;
-			actual.onError(t);
-		}
+  	otherValue = null;
+  	actual.onError(t);
+  }
 
 		void otherComplete() {
 			if (otherValue == null) {
