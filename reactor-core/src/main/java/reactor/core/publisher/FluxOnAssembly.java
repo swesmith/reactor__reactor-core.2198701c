@@ -419,19 +419,18 @@ final class FluxOnAssembly<T> extends InternalFluxOperator<T, T> implements Fuse
 			}
 		}
 
-		void findPathToLeaves(ObservedAtInformationNode node, List<List<ObservedAtInformationNode>> rootPaths) {
-			if (node.children.isEmpty()) {
-				List<ObservedAtInformationNode> pathForLeaf = new LinkedList<>();
-				ObservedAtInformationNode traversed = node;
-				while (traversed != null && traversed != root) {
-					pathForLeaf.add(0, traversed);
-					traversed = traversed.parent;
-				}
-				rootPaths.add(pathForLeaf);
-				return;
-			}
-			node.children.forEach(n -> findPathToLeaves(n, rootPaths));
-		}
+  void findPathToLeaves(ObservedAtInformationNode node, List<List<ObservedAtInformationNode>> rootPaths) {
+  	if (node.children.isEmpty()) {
+  		List<ObservedAtInformationNode> pathForLeaf = new LinkedList<>();
+  		ObservedAtInformationNode traversed = node;
+  		while (traversed != null && traversed != root) {
+  			pathForLeaf.add(0, traversed);
+  					}
+  		rootPaths.add(pathForLeaf);
+  		return;
+  	}
+  	node.children.forEach(n -> findPathToLeaves(n, rootPaths));
+  }
 
 		@Override
 		public @Nullable String getMessage() {
