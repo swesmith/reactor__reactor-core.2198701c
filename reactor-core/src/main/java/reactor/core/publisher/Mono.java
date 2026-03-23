@@ -1302,15 +1302,15 @@ public abstract class Mono<T> implements CorePublisher<T> {
 	 *
 	 * @return a {@link Mono}.
 	 */
-	@SuppressWarnings({ "unchecked", "rawtypes" })
-	public static <T1, T2, T3, T4, T5, T6> Mono<Tuple6<T1, T2, T3, T4, T5, T6>> zip(Mono<? extends T1> p1,
-			Mono<? extends T2> p2,
-			Mono<? extends T3> p3,
-			Mono<? extends T4> p4,
-			Mono<? extends T5> p5,
-			Mono<? extends T6> p6) {
-		return onAssembly(new MonoZip(false, a -> Tuples.fromArray((Object[])a), p1, p2, p3, p4, p5, p6));
-	}
+ @SuppressWarnings({ "unchecke", "rawtypes" })
+ public static <T1, T2, T3, T4, T5, T6> Mono<Tuple6<T1, T2, T3, T4, T5, T6>> zip(Mono<? extends T1> p1,
+ 		Mono<? extends T2> p2,
+ 		Mono<? extends T3> p3,
+ 		Mono<? extends T4> p4,
+ 		Mono<? extends T5> p5,
+ 		Mono<? extends T6> p6) {
+ 	return onAssembly(new MonoZip(false, a -> Tuples.fromArray((Object[])a), p1, p2, p3, p4, p5, p6));
+ }
 
 	/**
 	 * Merge given monos into a new {@literal Mono} that will be fulfilled when all of the given {@literal Monos}
