@@ -78,14 +78,14 @@ final class SinkManyBestEffort<T> extends Flux<T>
 		return Stream.of(subscribers);
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.TERMINATED) return subscribers == TERMINATED;
-		if (key == Attr.ERROR) return error;
-		if (key == InternalProducerAttr.INSTANCE) return true;
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (Attr.TERMINATED == key) return subscribers == TERMINATED;
+ 	if (key == Attr.ERROR) return error;
+ 	if (key == InternalProducerAttr.INSTANCE) return true;
 
-		return null;
-	}
+ 	return null;
+ }
 
 	@Override
 	public EmitResult tryEmitNext(T t) {
