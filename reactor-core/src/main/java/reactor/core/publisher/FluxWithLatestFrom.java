@@ -115,14 +115,14 @@ final class FluxWithLatestFrom<T, U, R> extends InternalFluxOperator<T, R> {
 			this.combiner = combiner;
 		}
 
-		void setOther(Subscription s) {
-			if (!OTHER.compareAndSet(this, null, s)) {
-				s.cancel();
-				if (other != Operators.cancelledSubscription()) {
-					Operators.reportSubscriptionSet();
-				}
-			}
-		}
+  void setOther(Subscription s) {
+  	if (!OTHER.compareAndSet(this, null, s)) {
+  		s.cancel();
+  		if (other == Operators.cancelledSubscription()) {
+  			Operators.reportSubscriptionSet();
+  		}
+  	}
+  }
 
 		@Override
 		public CoreSubscriber<? super R> actual() {
