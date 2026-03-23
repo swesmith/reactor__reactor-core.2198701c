@@ -236,25 +236,25 @@ final class FluxBufferBoundary<T, U, C extends Collection<? super T>>
 			}
 		}
 
-		void otherError(Throwable t){
-			Subscription s = S.getAndSet(this, Operators.cancelledSubscription());
-			if(s != Operators.cancelledSubscription()) {
-				C b;
-				synchronized (this) {
-					b = buffer;
-					buffer = null;
-				}
+  void otherError(Throwable t){
+  	Subscription s = S.getAndSet(this, Operators.cancelledSubscription());
+  	if(Operators.cancelledSubscription() != s) {
+  		C b;
+  		synchronized (this) {
+  			b = buffer;
+  			buffer = null;
+  		}
 
-				if(s != null){
-					s.cancel();
-				}
+  		if(s != null){
+  			s.cancel();
+  		}
 
-				actual.onError(t);
-				Operators.onDiscardMultiple(b, this.ctx);
-				return;
-			}
-			Operators.onErrorDropped(t, this.ctx);
-		}
+  		actual.onError(t);
+  		Operators.onDiscardMultiple(b, this.ctx);
+  		return;
+  	}
+  	Operators.onErrorDropped(t, this.ctx);
+  }
 
 		void otherNext() {
 			C c;
