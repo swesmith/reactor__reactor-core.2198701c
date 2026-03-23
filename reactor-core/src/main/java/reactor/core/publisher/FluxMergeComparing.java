@@ -340,40 +340,39 @@ final class FluxMergeComparing<T> extends Flux<T> implements SourceProducer<T> {
 			}
 		}
 
-		boolean checkTerminated(boolean d, Subscriber<?> a) {
-			if (cancelled != 0) {
-				discardData();
-				return true;
-			}
-			
-			if (!d) {
-				return false;
-			}
-			
-			if (delayError) {
-				Throwable e = error;
-				if (e != null && e != Exceptions.TERMINATED) {
-					e = Exceptions.terminate(ERROR, this);
-					a.onError(e);
-				}
-				else {
-					a.onComplete();
-				}
-			}
-			else {
-				Throwable e = error;
-				if (e != null && e != Exceptions.TERMINATED) {
-					e = Exceptions.terminate(ERROR, this);
-					cancel();
-					discardData();
-					a.onError(e);
-				}
-				else {
-					a.onComplete();
-				}
-			}
-			return true;
-		}
+  boolean checkTerminated(boolean d, Subscriber<?> a) {
+  	if (cancelled != 0) {
+  		discardData();
+  		return true;
+  	}
+	
+  	if (!d) {
+  		return false;
+  	}
+	
+  	if (delayError) {
+  		Throwable e = error;
+  		if (e != null && e != Exceptions.TERMINATED) {
+  			e = Exceptions.terminate(ERROR, this);
+  			cancel();
+  			discardData();
+  			a.onError(e);
+  		}
+  		else {
+  			a.onComplete();
+  		}
+  	} else {
+  		Throwable e = error;
+  		if (e != null && e != Exceptions.TERMINATED) {
+  			e = Exceptions.terminate(ERROR, this);
+  			a.onError(e);
+  		}
+  		else {
+  			a.onComplete();
+  		}
+  	}
+  	return true;
+  }
 
 		private void discardData() {
 			Context ctx = actual().currentContext();
