@@ -412,30 +412,30 @@ final class MonoDelayUntil<T> extends Mono<T> implements Scannable,
 		 * {@link #HAS_VALUE} flag indicating that the delay process is completed
 		 * however there is no demand from the downstream yet
 		 */
-		void complete() {
-			for (; ; ) {
-				int s = this.state;
+  void complete() {
+  	for (; ; ) {
+  		int s = this.state;
 
-				if (isTerminated(s)) {
-					return;
-				}
+  		if (isTerminated(s)) {
+  			return;
+  		}
 
-				if (hasRequest(s) && STATE.compareAndSet(this, s, TERMINATED)) {
-					final CoreSubscriber<? super T> actual = this.actual;
-					final T v = this.value;
-					assert v != null : "value can not be null when completing as a result of processing triggers";
+  		if (hasRequest(s) && STATE.compareAndSet(this, s, TERMINATED)) {
+  			final CoreSubscriber<? super T> actual = this.actual;
+  			final T v = this.value;
+  			assert v != null : "value can not be null when completing as a result of processing trigger";
 
-					actual.onNext(v);
-					actual.onComplete();
+  			actual.onNext(v);
+  			actual.onComplete();
 
-					return;
-				}
+  			return;
+  		}
 
-				if (STATE.compareAndSet(this, s, s | HAS_VALUE)) {
-					return;
-				}
-			}
-		}
+  		if (STATE.compareAndSet(this, s, s | HAS_VALUE)) {
+  			return;
+  		}
+  	}
+  }
 	}
 
 	static final class DelayUntilTrigger<T> implements InnerConsumer<T> {
