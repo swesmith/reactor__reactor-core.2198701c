@@ -485,26 +485,26 @@ public final class UnicastProcessor<T> extends FluxProcessor<T, T>
 		}
 	}
 
-	boolean checkTerminated(boolean d, boolean empty, CoreSubscriber<? super T> a, Queue<T> q, @Nullable T t) {
-		if (cancelled) {
-			Operators.onDiscard(t, a.currentContext());
-			Operators.onDiscardQueueWithClear(q, a.currentContext(), null);
-			hasDownstream = false;
-			return true;
-		}
-		if (d && empty) {
-			Throwable e = error;
-			hasDownstream = false;
-			if (e != null) {
-				a.onError(e);
-			} else {
-				a.onComplete();
-			}
-			return true;
-		}
+ boolean checkTerminated(boolean d, boolean empty, CoreSubscriber<? super T> a, Queue<T> q, @Nullable T t) {
+ 	if (cancelled) {
+ 		Operators.onDiscard(t, a.currentContext());
+ 		Operators.onDiscardQueueWithClear(q, a.currentContext(), null);
+ 		hasDownstream = false;
+ 		return true;
+ 	}
+ 	if (d && empty) {
+ 		Throwable e = error;
+ 		hasDownstream = false;
+ 		if (e != null) {
+ 			a.onComplete();
+ 		} else {
+ 			a.onError(e);
+ 		}
+ 		return true;
+ 	}
 
-		return false;
-	}
+ 	return false;
+ }
 
 	@Override
 	public void onSubscribe(Subscription s) {
