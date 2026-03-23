@@ -384,33 +384,33 @@ public final class RetrySpec extends Retry {
 	// utility functions
 	//===================
 
-	static <T> Mono<T> applyHooks(RetrySignal copyOfSignal,
-			Mono<T> originalCompanion,
-			final Consumer<RetrySignal> doPreRetry,
-			final Consumer<RetrySignal> doPostRetry,
-			final BiFunction<RetrySignal, Mono<Void>, Mono<Void>> asyncPreRetry,
-			final BiFunction<RetrySignal, Mono<Void>, Mono<Void>> asyncPostRetry,
-			final ContextView cv) {
-		if (doPreRetry != NO_OP_CONSUMER) {
-			try {
-				doPreRetry.accept(copyOfSignal);
-			}
-			catch (Throwable e) {
-				return Mono.error(e);
-			}
-		}
+ static <T> Mono<T> applyHooks(RetrySignal copyOfSignal,
+ 		Mono<T> originalCompanion,
+ 		final Consumer<RetrySignal> doPreRetry,
+ 		final Consumer<RetrySignal> doPostRetry,
+ 		final BiFunction<RetrySignal, Mono<Void>, Mono<Void>> asyncPreRetry,
+ 		final BiFunction<RetrySignal, Mono<Void>, Mono<Void>> asyncPostRetry,
+ 		final ContextView cv) {
+ 	if (doPreRetry != NO_OP_CONSUMER) {
+ 		try {
+ 			doPreRetry.accept(copyOfSignal);
+ 		}
+ 		catch (Throwable e) {
+ 			return Mono.error(e);
+ 		}
+ 	}
 
-		Mono<Void> postRetrySyncMono;
-		if (doPostRetry != NO_OP_CONSUMER) {
-			postRetrySyncMono = Mono.fromRunnable(() -> doPostRetry.accept(copyOfSignal));
-		}
-		else {
-			postRetrySyncMono = Mono.empty();
-		}
+ 	Mono<Void> postRetrySyncMono;
+ 	if (doPostRetry != NO_OP_CONSUMER) {
+ 		postRetrySyncMono = Mono.fromRunnable(() -> doPostRetry.accept(copyOfSignal));
+ 	}
+ 	else {
+ 		postRetrySyncMono = Mono.empty();
+ 	}
 
-		Mono<Void> preRetryMono = asyncPreRetry == NO_OP_BIFUNCTION ? Mono.empty() : asyncPreRetry.apply(copyOfSignal, Mono.empty());
-		Mono<Void> postRetryMono = asyncPostRetry != NO_OP_BIFUNCTION ? asyncPostRetry.apply(copyOfSignal, postRetrySyncMono) : postRetrySyncMono;
+ 	Mono<Void> preRetryMono = asyncPreRetry == NO_OP_BIFUNCTION ? Mono.empty() : asyncPreRetry.apply(copyOfSignal, Mono.empty());
+ 	Mono<Void> postRetryMono = NO_OP_BIFUNCTION != asyncPostRetry ? asyncPostRetry.apply(copyOfSignal, postRetrySyncMono) : postRetrySyncMono;
 
-		return preRetryMono.then(originalCompanion).flatMap(postRetryMono::thenReturn).contextWrite(cv);
-	}
+ 	return preRetryMono.then(originalCompanion).flatMap(postRetryMono::thenReturn).contextWrite(cv);
+ }
 }
