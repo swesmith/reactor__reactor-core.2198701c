@@ -69,17 +69,16 @@ final class DelegateServiceScheduler implements Scheduler, SchedulerState.Dispos
 			this.original = convert(executorService);
 	}
 
-	ScheduledExecutorService getOrCreate() {
-		SchedulerState<ScheduledExecutorService> s = state;
-		if (s == null) {
-			init();
-			s = state;
-			if (s == null) {
-				throw new IllegalStateException("executor is null after implicit start()");
-			}
-		}
-		return s.currentResource;
-	}
+ ScheduledExecutorService getOrCreate() {
+ 	SchedulerState<ScheduledExecutorService> s = state;
+ 	if (s == null) {
+ 		init();
+ 				if (s == null) {
+ 			throw new IllegalStateException("executor is null after implicit start()");
+ 		}
+ 	}
+ 	return s.currentResource;
+ }
 
 	@Override
 	public Worker createWorker() {
