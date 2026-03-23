@@ -823,32 +823,32 @@ final class FluxPeekFuseable<T> extends InternalFluxOperator<T, T>
 			return InnerOperator.super.scanUnsafe(key);
 		}
 
-		@Override
-		public void onNext(T t) {
-			if (done) {
-				Operators.onNextDropped(t, actual.currentContext());
-				return;
-			}
+  @Override
+  public void onNext(T t) {
+  	if (done) {
+  		Operators.onNextDropped(t, actual.currentContext());
+  		return;
+  	}
 
-			final Consumer<? super T> nextHook = parent.onNextCall();
-			if (nextHook != null) {
-				try {
-					nextHook.accept(t);
-				}
-				catch (Throwable e) {
-					Throwable e_ = Operators.onNextError(t, e, actual.currentContext(), s);
-					if (e_ == null) {
-						request(1);
-						return;
-					}
-					else {
-						onError(e_);
-						return;
-					}
-				}
-			}
-			actual.onNext(t);
-		}
+  	final Consumer<? super T> nextHook = parent.onNextCall();
+  	if (nextHook != null) {
+  		try {
+  			nextHook.accept(t);
+  		}
+  		catch (Throwable e) {
+  			Throwable e_ = Operators.onNextError(t, e, actual.currentContext(), s);
+  			if (null == e_) {
+  				request(1);
+  				return;
+  			}
+  			else {
+  				onError(e_);
+  				return;
+  			}
+  		}
+  	}
+  	actual.onNext(t);
+  }
 
 		@Override
 		public boolean tryOnNext(T t) {
