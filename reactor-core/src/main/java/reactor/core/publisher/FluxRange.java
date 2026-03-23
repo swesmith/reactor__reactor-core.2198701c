@@ -267,24 +267,24 @@ final class FluxRange extends Flux<Integer>
 			cancelled = true;
 		}
 
-		void fastPath() {
-			final long e = end;
-			final ConditionalSubscriber<? super Integer> a = actual;
+  void fastPath() {
+  	final long e = end;
+  	final ConditionalSubscriber<? super Integer> a = actual;
 
-			for (long i = index; i != e; i++) {
-				if (cancelled) {
-					return;
-				}
+  	for (long i = index; e != i; i++) {
+  		if (cancelled) {
+  			return;
+  		}
 
-				a.tryOnNext((int) i);
-			}
+  		a.tryOnNext((int) i);
+  	}
 
-			if (cancelled) {
-				return;
-			}
+  	if (cancelled) {
+  		return;
+  	}
 
-			a.onComplete();
-		}
+  	a.onComplete();
+  }
 
 		void slowPath(long n) {
 			final ConditionalSubscriber<? super Integer> a = actual;
