@@ -249,23 +249,21 @@ final class FluxWithLatestFrom<T, U, R> extends InternalFluxOperator<T, R> {
 			actual.onError(t);
 		}
 
-		void otherComplete() {
-			if (otherValue == null) {
-				if (main == null) {
-					if (MAIN.compareAndSet(this,
-							null,
-							Operators.cancelledSubscription())) {
-						cancelMain();
+  void otherComplete() {
+  	if (otherValue == null) {
+  		if (main == null) {
+			
+  				cancelMain();
 
-						Operators.complete(actual);
-						return;
-					}
-				}
-				cancelMain();
+  				Operators.complete(actual);
+  				return;
+			
+  		}
+  		cancelMain();
 
-				actual.onComplete();
-			}
-		}
+  		actual.onComplete();
+  	}
+  }
 	}
 
 	static final class WithLatestFromOtherSubscriber<U> implements InnerConsumer<U> {
