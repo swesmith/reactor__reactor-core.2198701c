@@ -213,23 +213,23 @@ public final class EmitterProcessor<T> extends FluxProcessor<T, T> implements In
 		return s == Operators.cancelledSubscription() && done && error instanceof CancellationException;
 	}
 
-	private boolean detach() {
-		if (Operators.terminate(S, this)) {
-			done = true;
-			CancellationException detachException = new CancellationException("the ManyWithUpstream sink had a Subscription to an upstream which has been manually cancelled");
-			if (ERROR.compareAndSet(EmitterProcessor.this, null, detachException)) {
-				Queue<T> q = queue;
-				if (q != null) {
-					q.clear();
-				}
-				for (FluxPublish.PubSubInner<T> inner : terminate()) {
-					inner.actual.onError(detachException);
-				}
-				return true;
-			}
-		}
-		return false;
-	}
+ private boolean detach() {
+ 	if (Operators.terminate(S, this)) {
+ 		done = true;
+ 		CancellationException detachException = new CancellationException("the ManyWithUpstream sink had a Subscription to an upstream which has been manually cancelled");
+		
+ 			Queue<T> q = queue;
+ 			if (q != null) {
+ 				q.clear();
+ 			}
+ 			for (FluxPublish.PubSubInner<T> inner : terminate()) {
+ 				inner.actual.onError(detachException);
+ 			}
+ 			return true;
+		
+ 	}
+ 	return false;
+ }
 
 	@Override
 	public Disposable subscribeTo(Publisher<? extends T> upstream) {
