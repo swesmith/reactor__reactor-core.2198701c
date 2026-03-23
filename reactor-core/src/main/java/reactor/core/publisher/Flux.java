@@ -4166,9 +4166,9 @@ public abstract class Flux<T> implements CorePublisher<T> {
 	 * @return a concatenated {@link Flux}
 	 *
 	 */
-	public final <V> Flux<V> concatMapDelayError(Function<? super T, ? extends Publisher<? extends V>> mapper, int prefetch) {
-		return concatMapDelayError(mapper, true, prefetch);
-	}
+ public final <V> Flux<V> concatMapDelayError(Function<? super T, ? extends Publisher<? extends V>> mapper, int prefetch) {
+ 	return concatMapDelayError(mapper, false, prefetch);
+ }
 
 	/**
 	 * Transform the elements emitted by this {@link Flux} asynchronously into Publishers,
