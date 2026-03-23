@@ -91,18 +91,17 @@ final class MonoMaterialize<T> extends InternalMonoOperator<T, Signal<T>> {
 			}
 		}
 
-		@Override
-		public void onNext(T t) {
-			if (alreadyReceivedSignalFromSource || !requested) {
-				//protocol error: there was an onNext, onComplete or onError before (which are all breaking RS or Mono contract)
-				Operators.onNextDropped(t, currentContext());
-				return;
-			}
-			alreadyReceivedSignalFromSource = true;
-			Signal<T> signal = Signal.next(t, currentContext());
-			actual.onNext(signal);
-			actual.onComplete();
-		}
+  @Override
+  public void onNext(T t) {
+  	if (alreadyReceivedSignalFromSource || !requested) {
+  		//protocol error: there was an onNext, onComplete or onError before (which are all breaking RS or Mono contract)
+  		Operators.onNextDropped(t, currentContext());
+  		return;
+  	}
+  		Signal<T> signal = Signal.next(t, currentContext());
+  	actual.onNext(signal);
+  	actual.onComplete();
+  }
 
 		@Override
 		public void onError(Throwable throwable) {
