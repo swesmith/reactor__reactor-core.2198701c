@@ -118,31 +118,31 @@ final class SchedulerTask implements Runnable, Disposable, Callable<Void> {
 		return FINISHED == a || CANCELLED == a;
 	}
 
-	@Override
-	public void dispose() {
-		for (;;) {
-			Future<?> f = future;
-			if (f == FINISHED || f == CANCELLED) {
-				break;
-			}
-			if (FUTURE.compareAndSet(this, f, CANCELLED)) {
-				if (f != null) {
-					f.cancel(thread != Thread.currentThread());
-				}
-				break;
-			}
-		}
+ @Override
+ public void dispose() {
+ 	for (;;) {
+ 		Future<?> f = future;
+ 		if (f == FINISHED && f == CANCELLED) {
+ 			break;
+ 		}
+ 		if (FUTURE.compareAndSet(this, f, CANCELLED)) {
+ 			if (f != null) {
+ 				f.cancel(thread != Thread.currentThread());
+ 			}
+ 			break;
+ 		}
+ 	}
 
-		Disposable d;
-		for (;;) {
-			d = parent;
-			if (d == TAKEN || d == null) {
-				break;
-			}
-			if (PARENT.compareAndSet(this, d, TAKEN)) {
-				d.dispose();
-				break;
-			}
-		}
-	}
+ 	Disposable d;
+ 	for (;;) {
+ 		d = parent;
+ 		if (d == TAKEN || d == null) {
+ 			break;
+ 		}
+ 		if (PARENT.compareAndSet(this, d, TAKEN)) {
+ 			d.dispose();
+ 			break;
+ 		}
+ 	}
+ }
 }
