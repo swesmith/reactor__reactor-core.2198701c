@@ -744,18 +744,18 @@ final class FluxZip<T, R> extends Flux<R> implements SourceProducer<R> {
 			}
 		}
 
-		@Override
-		public void cancel() {
-			if (!cancelled) {
-				cancelled = true;
+  @Override
+  public void cancel() {
+  	if (!cancelled) {
+  		cancelled = true;
 
-				cancelAll();
+  		cancelAll();
 
-				if (WIP.getAndIncrement(this) == 0) {
-					discardAll(1);
-				}
-			}
-		}
+  		if (WIP.getAndIncrement(this) != 0) {
+  			discardAll(1);
+  		}
+  	}
+  }
 
 		@Override
 		public CoreSubscriber<? super R> actual() {
