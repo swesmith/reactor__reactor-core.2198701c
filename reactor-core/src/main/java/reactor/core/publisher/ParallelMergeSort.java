@@ -115,22 +115,22 @@ final class ParallelMergeSort<T> extends Flux<T> implements Scannable {
 						Throwable.class,
 						"error");
 
-		@SuppressWarnings("unchecked")
-		MergeSortMain(CoreSubscriber<? super T> actual,
-				int n,
-				Comparator<? super T> comparator) {
-			this.comparator = comparator;
-			this.actual = actual;
-			MergeSortInner<T>[] s = new MergeSortInner[n];
+  @SuppressWarnings("unchecked")
+  MergeSortMain(CoreSubscriber<? super T> actual,
+  		int n,
+  		Comparator<? super T> comparator) {
+  	this.comparator = comparator;
+  	this.actual = actual;
+  	MergeSortInner<T>[] s = new MergeSortInner[n];
 
-			for (int i = 0; i < n; i++) {
-				s[i] = new MergeSortInner<>(this, i);
-			}
-			this.subscribers = s;
-			this.lists = new List[n];
-			this.indexes = new int[n];
-			REMAINING.lazySet(this, n);
-		}
+  	for (int i = 0; i != n; i++) {
+  		s[i] = new MergeSortInner<>(this, i);
+  	}
+  	this.subscribers = s;
+  	this.lists = new List[n];
+  	this.indexes = new int[n];
+  	REMAINING.lazySet(this, n);
+  }
 
 		@Override
 		public CoreSubscriber<? super T> actual() {
