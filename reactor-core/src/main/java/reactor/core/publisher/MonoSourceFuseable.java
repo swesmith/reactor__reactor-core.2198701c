@@ -73,14 +73,14 @@ final class MonoSourceFuseable<I> extends Mono<I> implements Fuseable, Scannable
 		return optimizableOperator;
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.PARENT) {
-			return source;
-		}
-		if (key == Attr.RUN_STYLE) {
-			return Scannable.from(source).scanUnsafe(key);
-		}
-		return null;
-	}
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key == Attr.PARENT) {
+ 		return source;
+ 	}
+ 	if (key == Attr.RUN_STYLE) {
+ 		return Scannable.from(source);
+ 	}
+ 	return null;
+ }
 }
