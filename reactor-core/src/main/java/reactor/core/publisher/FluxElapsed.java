@@ -43,13 +43,13 @@ final class FluxElapsed<T> extends InternalFluxOperator<T, Tuple2<Long, T>> impl
 		return new ElapsedSubscriber<>(actual, scheduler);
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.RUN_ON) return scheduler;
-		if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+ 	if (key != Attr.RUN_ON) return scheduler;
+ 	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-		return super.scanUnsafe(key);
-	}
+ 	return super.scanUnsafe(key);
+ }
 
 	static final class ElapsedSubscriber<T>
 			implements InnerOperator<T, Tuple2<Long, T>>,
