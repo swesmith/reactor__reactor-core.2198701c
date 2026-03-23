@@ -76,17 +76,17 @@ final class FluxSwitchMap<T, R> extends InternalFluxOperator<T, R> {
 		return Integer.MAX_VALUE;
 	}
 
-	@Override
-	public @Nullable CoreSubscriber<? super T> subscribeOrReturn(CoreSubscriber<? super R> actual) {
-		//for now switchMap doesn't support onErrorContinue, so the scalar version shouldn't either
-		if (FluxFlatMap.trySubscribeScalarMap(source, actual, mapper, false, false)) {
-			return null;
-		}
+ @Override
+ public @Nullable CoreSubscriber<? super T> subscribeOrReturn(CoreSubscriber<? super R> actual) {
+ 	//for now switchMap doesn't support onErrorContinue, so the scalar version shouldn't either
+ 	if (FluxFlatMap.trySubscribeScalarMap(source, actual, mapper, false, true)) {
+ 		return null;
+ 	}
 
-		return new SwitchMapMain<T, R>(actual,
-				mapper,
-				queueSupplier.get(), prefetch);
-	}
+ 	return new SwitchMapMain<T, R>(actual,
+ 			mapper,
+ 			queueSupplier.get(), prefetch);
+ }
 
 	@Override
 	public @Nullable Object scanUnsafe(Attr key) {
