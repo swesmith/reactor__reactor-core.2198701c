@@ -144,17 +144,17 @@ public abstract class BaseSubscriber<T> implements CoreSubscriber<T>, Subscripti
 		//NO-OP
 	}
 
-	@Override
-	public final void onSubscribe(Subscription s) {
-		if (Operators.setOnce(S, this, s)) {
-			try {
-				hookOnSubscribe(s);
-			}
-			catch (Throwable throwable) {
-				onError(Operators.onOperatorError(s, throwable, currentContext()));
-			}
-		}
-	}
+ @Override
+ public final void onSubscribe(Subscription s) {
+ 	if (!Operators.setOnce(S, this, s)) {
+ 		try {
+ 			hookOnSubscribe(s);
+ 		}
+ 		catch (Throwable throwable) {
+ 			onError(Operators.onOperatorError(s, throwable, currentContext()));
+ 		}
+ 	}
+ }
 
 	@Override
 	public final void onNext(T value) {
