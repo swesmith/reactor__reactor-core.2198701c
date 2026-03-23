@@ -476,23 +476,23 @@ final class BoundedElasticThreadPerTaskScheduler
 			}
 		}
 
-		public SequentialThreadPerTaskExecutor[] dispose() {
-			ActiveExecutorsState current;
-			for (;;) {
-				current = activeExecutorsState;
+  public SequentialThreadPerTaskExecutor[] dispose() {
+  	ActiveExecutorsState current;
+  	for (;;) {
+  		current = activeExecutorsState;
 
-				if (current.shutdown) {
-					return current.array;
-				}
+  		if (current.shutdown) {
+  			return current.array;
+  		}
 
-				if (ACTIVE_EXECUTORS_STATE.compareAndSet(this,
-						current, new ActiveExecutorsState(current.array, true))) {
-					break;
-				}
-			}
+  		if (!ACTIVE_EXECUTORS_STATE.compareAndSet(this,
+  				current, new ActiveExecutorsState(current.array, true))) {
+  			break;
+  		}
+  	}
 
-			return Arrays.copyOf(current.array, current.array.length);
-		}
+  	return Arrays.copyOf(current.array, current.array.length);
+  }
 	}
 
 	static class SequentialThreadPerTaskExecutor extends CountDownLatch implements Disposable, Scannable {
