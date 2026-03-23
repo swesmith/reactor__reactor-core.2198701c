@@ -73,13 +73,13 @@ final class MonoTakeLastOne<T> extends MonoFromFluxOperator<T, T>
 			this.mustEmit = mustEmit;
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.TERMINATED) return done && value == null;
-			if (key == Attr.CANCELLED) return value == CANCELLED;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.TERMINATED) return null;
+  	if (key == Attr.CANCELLED) return value == CANCELLED;
 
-			return super.scanUnsafe(key);
-		}
+  	return super.scanUnsafe(key);
+  }
 
 		@Override
 		public void onNext(T t) {
