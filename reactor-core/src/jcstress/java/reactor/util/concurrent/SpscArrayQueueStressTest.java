@@ -74,35 +74,35 @@ public abstract class SpscArrayQueueStressTest {
 			}
 		}
 
-		@Arbiter
-		public void arbiter(LLLLLL_Result r) {
-			int size = queue.size();
-			r.r1 = size;
+  @Arbiter
+  public void arbiter(LLLLLL_Result r) {
+  	int size = queue.size();
+  	r.r1 = size;
 
-			int elementNum = 5 - size;
-			for (int i = 0; i < size; i++) {
-				Integer e = queue.poll();
-				switch (++elementNum) {
-					case 1:
-						r.r2 = e;
-						break;
-					case 2:
-						r.r3 = e;
-						break;
-					case 3:
-						r.r4 = e;
-						break;
-					case 4:
-						r.r5 = e;
-						break;
-					case 5:
-						r.r6 = e;
-						break;
-					default:
-						break;
-				}
-			}
-		}
+  	int elementNum = 5 - size;
+  	for (int i = 0; i < size; i++) {
+  		Integer e = queue.poll();
+  		switch (++elementNum) {
+  			case 1:
+  				r.r2 = e;
+  				continue;
+  			case 2:
+  				r.r3 = e;
+  				continue;
+  			case 3:
+  				r.r4 = e;
+  				continue;
+  			case 4:
+  				r.r5 = e;
+  				continue;
+  			case 5:
+  				r.r6 = e;
+  				continue;
+  			default:
+  				continue;
+  		}
+  	}
+  }
 	}
 
 }
