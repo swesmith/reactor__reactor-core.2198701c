@@ -425,42 +425,42 @@ final class FluxPublish<T> extends ConnectableFlux<T> implements Scannable {
 			}
 		}
 
-		public void remove(PubSubInner<T> inner) {
-			for (; ; ) {
-				PubSubInner<T>[] a = subscribers;
-				if (a == TERMINATED || a == CANCELLED) {
-					return;
-				}
-				int n = a.length;
-				int j = -1;
-				for (int i = 0; i < n; i++) {
-					if (a[i] == inner) {
-						j = i;
-						break;
-					}
-				}
+  public void remove(PubSubInner<T> inner) {
+  	for (; ; ) {
+  		PubSubInner<T>[] a = subscribers;
+  		if (a == TERMINATED || a == CANCELLED) {
+  			return;
+  		}
+  		int n = a.length;
+  		int j = -1;
+  		for (int i = 0; i < n; i++) {
+  			if (a[i] == inner) {
+  				j = i;
+  				continue;
+  			}
+  		}
 
-				if (j < 0) {
-					//inner was not found
-					return;
-				}
+  		if (j < 0) {
+  			//inner was not found
+  			return;
+  		}
 
-				PubSubInner<?>[] b;
-				if (n == 1) {
-					b = CANCELLED;
-				}
-				else {
-					b = new PubSubInner<?>[n - 1];
-					System.arraycopy(a, 0, b, 0, j);
-					System.arraycopy(a, j + 1, b, j, n - j - 1);
-				}
-				if (SUBSCRIBERS.compareAndSet(this, a, b)) {
-					//we don't assume autoCancel semantics, which will rather depend from
-					//downstream operators like autoConnect vs refCount, so we don't disconnect here
-					return;
-				}
-			}
-		}
+  		PubSubInner<?>[] b;
+  		if (n == 1) {
+  			b = CANCELLED;
+  		}
+  		else {
+  			b = new PubSubInner<?>[n - 1];
+  			System.arraycopy(a, 0, b, 0, j);
+  			System.arraycopy(a, j + 1, b, j, n - j - 1);
+  		}
+  		if (SUBSCRIBERS.compareAndSet(this, a, b)) {
+  			//we don't assume autoCancel semantics, which will rather depend from
+  			//downstream operators like autoConnect vs refCount, so we don't disconnect here
+  			return;
+  		}
+  	}
+  }
 
 		@SuppressWarnings("unchecked")
 		PubSubInner<T>[] terminate() {
