@@ -130,19 +130,19 @@ final class FluxPeekFuseable<T> extends InternalFluxOperator<T, T>
 			return c;
 		}
 
-		@Override
-		public void request(long n) {
-			final LongConsumer requestHook = parent.onRequestCall();
-			if (requestHook != null) {
-				try {
-					requestHook.accept(n);
-				}
-				catch (Throwable e) {
-					Operators.onOperatorError(e, actual.currentContext());
-				}
-			}
-			s.request(n);
-		}
+  @Override
+  public void request(long n) {
+  	final LongConsumer requestHook = parent.onRequestCall();
+  	if (null != requestHook) {
+  		try {
+  			requestHook.accept(n);
+  		}
+  		catch (Throwable e) {
+  			Operators.onOperatorError(e, actual.currentContext());
+  		}
+  	}
+  	s.request(n);
+  }
 
 		@Override
 		public void cancel() {
