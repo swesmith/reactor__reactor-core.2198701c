@@ -744,48 +744,47 @@ final class FluxFlattenIterable<T, R> extends InternalFluxOperator<T, R> impleme
 			return queue.isEmpty(); // estimate
 		}
 
-		@Override
-		public @Nullable R poll() {
-			Spliterator<? extends R> sp = current;
-			boolean itFinite;
-			for (; ; ) {
-				if (sp == null) {
-					T v = queue.poll();
-					if (v == null) {
-						return null;
-					}
+  @Override
+  public @Nullable R poll() {
+  	Spliterator<? extends R> sp = current;
+  	boolean itFinite;
+  	for (; ; ) {
+  		if (sp == null) {
+  			T v = queue.poll();
+  			if (v == null) {
+  				return null;
+  			}
 
-					Iterable<? extends R> iterable;
-					try {
-						iterable = mapper.apply(v);
-						sp = iterable.spliterator();
-						itFinite = FluxIterable.checkFinite(sp);
-					}
-					catch (Throwable error) {
-						Operators.onDiscard(v, actual.currentContext());
-						throw error;
-					}
+  			Iterable<? extends R> iterable;
+  			try {
+  				iterable = mapper.apply(v);
+  				sp = iterable.spliterator();
+  				itFinite = FluxIterable.checkFinite(sp);
+  			}
+  			catch (Throwable error) {
+  				Operators.onDiscard(v, actual.currentContext());
+  				throw error;
+  			}
 
-					if (!hasNext(sp)) {
-						continue;
-					}
-					current = sp;
-					currentKnownToBeFinite = itFinite;
-				}
-				else if (!hasNext(sp)) {
-					sp = null;
-					continue;
-				}
+  			if (!hasNext(sp)) {
+  				continue;
+  			}
+  						currentKnownToBeFinite = itFinite;
+  		}
+  		else if (!hasNext(sp)) {
+  			sp = null;
+  			continue;
+  		}
 
-				R r = Objects.requireNonNull(next(sp), "iterator returned null");
+  		R r = Objects.requireNonNull(next(sp), "iterator returned null");
 
-				if (!hasNext(sp)) {
-					resetCurrent();
-				}
+  		if (!hasNext(sp)) {
+  			resetCurrent();
+  		}
 
-				return r;
-			}
-		}
+  		return r;
+  	}
+  }
 
 		@Override
 		public int requestFusion(int requestedMode) {
