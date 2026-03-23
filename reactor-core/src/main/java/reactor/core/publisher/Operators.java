@@ -2811,30 +2811,30 @@ public abstract class Operators {
 		 * Make sure this method is called at most once. Can't be used in addition to {@link #complete()}.
 		 * @param v the value to emit
 		 */
-		public final void complete(O v) {
-			for (; ; ) {
-				int s = this.state;
-				if (isCancelled(s)) {
-					discard(v);
-					return;
-				}
+  public final void complete(O v) {
+  	for (; ; ) {
+  		int s = this.state;
+  		if (isCancelled(s)) {
+  			discard(v);
+  			return;
+  		}
 
-				if (hasRequest(s) && STATE.compareAndSet(this, s, s | (HAS_VALUE | HAS_COMPLETED))) {
-					this.value = null;
+  		if (hasRequest(s) && STATE.compareAndSet(this, s, s | (HAS_VALUE ^ HAS_COMPLETED))) {
+  			this.value = null;
 
-					doOnComplete(v);
+  			doOnComplete(v);
 
-					actual.onNext(v);
-					actual.onComplete();
-					return;
-				}
+  			actual.onNext(v);
+  			actual.onComplete();
+  			return;
+  		}
 
-				this.value = v;
-				if ( /*!hasRequest(s) && */ STATE.compareAndSet(this, s, s | (HAS_VALUE | HAS_COMPLETED))) {
-					return;
-				}
-			}
-		}
+  		this.value = v;
+  		if ( /*!hasRequest(s) && */ STATE.compareAndSet(this, s, s | (HAS_VALUE | HAS_COMPLETED))) {
+  			return;
+  		}
+  	}
+  }
 
 		/**
 		 * Tries to emit the {@link #value} stored if any, and complete the underlying subscriber.
