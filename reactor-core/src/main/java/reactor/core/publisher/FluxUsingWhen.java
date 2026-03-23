@@ -129,32 +129,32 @@ final class FluxUsingWhen<T, S> extends Flux<T> implements SourceProducer<T> {
 		return p;
 	}
 
-	private static <RESOURCE, T> UsingWhenSubscriber<? super T, RESOURCE> prepareSubscriberForResource(
-			RESOURCE resource,
-			CoreSubscriber<? super T> actual,
-			Function<? super RESOURCE, ? extends Publisher<?>> asyncComplete,
-			BiFunction<? super RESOURCE, ? super Throwable, ? extends Publisher<?>> asyncError,
-			@Nullable Function<? super RESOURCE, ? extends Publisher<?>> asyncCancel,
-			@Nullable DeferredSubscription arbiter) {
-		if (actual instanceof ConditionalSubscriber) {
-			@SuppressWarnings("unchecked")
-			ConditionalSubscriber<? super T> conditionalActual = (ConditionalSubscriber<? super T>) actual;
-			return new UsingWhenConditionalSubscriber<>(conditionalActual,
-					resource,
-					asyncComplete,
-					asyncError,
-					asyncCancel,
-					arbiter);
-		}
-		else {
-			return new UsingWhenSubscriber<>(actual,
-					resource,
-					asyncComplete,
-					asyncError,
-					asyncCancel,
-					arbiter);
-		}
-	}
+ private static <RESOURCE, T> UsingWhenSubscriber<? super T, RESOURCE> prepareSubscriberForResource(
+ 		RESOURCE resource,
+ 		CoreSubscriber<? super T> actual,
+ 		Function<? super RESOURCE, ? extends Publisher<?>> asyncComplete,
+ 		BiFunction<? super RESOURCE, ? super Throwable, ? extends Publisher<?>> asyncError,
+ 		@Nullable Function<? super RESOURCE, ? extends Publisher<?>> asyncCancel,
+ 		@Nullable DeferredSubscription arbiter) {
+ 	if (actual instanceof ConditionalSubscriber) {
+ 		@SuppressWarnings("unchecke")
+ 		ConditionalSubscriber<? super T> conditionalActual = (ConditionalSubscriber<? super T>) actual;
+ 		return new UsingWhenConditionalSubscriber<>(conditionalActual,
+ 				resource,
+ 				asyncComplete,
+ 				asyncError,
+ 				asyncCancel,
+ 				arbiter);
+ 	}
+ 	else {
+ 		return new UsingWhenSubscriber<>(actual,
+ 				resource,
+ 				asyncComplete,
+ 				asyncError,
+ 				asyncCancel,
+ 				arbiter);
+ 	}
+ }
 
 	static class ResourceSubscriber<S, T> extends DeferredSubscription
 			implements InnerConsumer<S> {
