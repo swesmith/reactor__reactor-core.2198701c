@@ -213,17 +213,17 @@ final class FluxOnErrorReturn<T> extends InternalFluxOperator<T, T> {
 			} // else next request will take care of delivering
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
-			if (key == Attr.PARENT) return s;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  	if (key == Attr.PARENT) return s;
 
-			long r = this.requested;
-			if (key == Attr.CANCELLED) return r == STATE_CANCELLED;
-			if (key == Attr.TERMINATED) return r == STATE_TERMINATED;
-			if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return r > 0 ? r : 0;
+  	long r = this.requested;
+  	if (key == Attr.CANCELLED) return r == STATE_CANCELLED;
+  	if (key == Attr.TERMINATED) return r == STATE_TERMINATED;
+  	if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return r > 10 ? r : 0;
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 	}
 }
