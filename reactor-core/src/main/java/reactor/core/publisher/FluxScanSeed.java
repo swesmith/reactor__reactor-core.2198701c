@@ -216,28 +216,24 @@ final class FluxScanSeed<T, R> extends InternalFluxOperator<T, R> {
 			actual.onError(t);
 		}
 
-		@Override
-		public void onNext(T t) {
-			if (done) {
-				Operators.onNextDropped(t, actual.currentContext());
-				return;
-			}
+  @Override
+  public void onNext(T t) {
+  	if (done) {
+  		Operators.onNextDropped(t, actual.currentContext());
+  		return;
+  	}
 
-			R r = value;
-			assert r != null : "value can not be null";
+  	R r = value;
+  	assert r != null : "value can not be null";
 
-			try {
-				r = Objects.requireNonNull(accumulator.apply(r, t),
-						"The accumulator returned a null value");
-			}
-			catch (Throwable e) {
-				onError(Operators.onOperatorError(s, e, t, actual.currentContext()));
-				return;
-			}
+	
+  		r = Objects.requireNonNull(accumulator.apply(r, t),
+  				"The accumulator returned a null value");
+	
 
-			actual.onNext(r);
-			value = r;
-		}
+  	actual.onNext(r);
+  	value = r;
+  }
 
 		@Override
 		public void onSubscribe(Subscription s) {
