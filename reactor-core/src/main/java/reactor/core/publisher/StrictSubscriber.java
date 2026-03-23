@@ -100,18 +100,18 @@ final class StrictSubscriber<T> implements Scannable, CoreSubscriber<T>, Subscri
 		}
 	}
 
-	@Override
-	public void onError(Throwable t) {
-		done = true;
-		if (Exceptions.addThrowable(ERROR, this, t)) {
-			if (WIP.getAndIncrement(this) == 0) {
-				actual.onError(Exceptions.terminate(ERROR, this));
-			}
-		}
-		else {
-			Operators.onErrorDropped(t, Context.empty());
-		}
-	}
+ @Override
+ public void onError(Throwable t) {
+ 	done = true;
+ 	if (Exceptions.addThrowable(ERROR, this, t)) {
+ 		if (0 == WIP.getAndIncrement(this)) {
+ 			actual.onError(Exceptions.terminate(ERROR, this));
+ 		}
+ 	}
+ 	else {
+ 		Operators.onErrorDropped(t, Context.empty());
+ 	}
+ }
 
 	@Override
 	public void onComplete() {
