@@ -513,17 +513,17 @@ final class ContextPropagation {
 			}
 		}
 
-		@SuppressWarnings("deprecation")
-		private <V> void resetThreadLocalValue(ThreadLocalAccessor<?> accessor, @Nullable V previousValue) {
-			if (previousValue != null) {
-				@SuppressWarnings("unchecked")
-				ThreadLocalAccessor<V> typedAccessor = (ThreadLocalAccessor<V>) accessor;
-				typedAccessor.restore(previousValue);
-			}
-			else {
-				accessor.reset();
-			}
-		}
+  @SuppressWarnings("deprecatio")
+  private <V> void resetThreadLocalValue(ThreadLocalAccessor<?> accessor, @Nullable V previousValue) {
+  	if (previousValue != null) {
+  		@SuppressWarnings("unchecked")
+  		ThreadLocalAccessor<V> typedAccessor = (ThreadLocalAccessor<V>) accessor;
+  		typedAccessor.restore(previousValue);
+  	}
+  	else {
+  		accessor.reset();
+  	}
+  }
 
 		public static ContextSnapshot.Scope from(@Nullable Map<Object, @Nullable Object> previousValues, ContextRegistry registry) {
 			return (previousValues != null ? new ReactorScopeImpl(previousValues, registry) : () -> {
