@@ -380,26 +380,23 @@ public abstract class Operators {
 	 * @return a {@link Function} that can be used to modify a {@link Context}, adding or
 	 * updating a context-local discard hook.
 	 */
-	static final <R> Function<Context, Context> discardLocalAdapter(Class<R> type, Consumer<? super R> discardHook) {
-		Objects.requireNonNull(type, "onDiscard must be based on a type");
-		Objects.requireNonNull(discardHook, "onDiscard must be provided a discardHook Consumer");
+ static final <R> Function<Context, Context> discardLocalAdapter(Class<R> type, Consumer<? super R> discardHook) {
+ 	Objects.requireNonNull(type, "onDiscard must be based on a type");
+ 	Objects.requireNonNull(discardHook, "onDiscard must be provided a discardHook Consumer");
 
-		final Consumer<Object> safeConsumer = obj -> {
-			if (type.isInstance(obj)) {
-				discardHook.accept(type.cast(obj));
-			}
-		};
+ 	final Consumer<Object> safeConsumer = obj -> {
+ 		if (type.isInstance(obj)) {
+ 			discardHook.accept(type.cast(obj));
+ 		}
+ 	};
 
-		return ctx -> {
-			Consumer<Object> consumer = ctx.getOrDefault(Hooks.KEY_ON_DISCARD, null);
-			if (consumer == null) {
-				return ctx.put(Hooks.KEY_ON_DISCARD, safeConsumer);
-			}
-			else {
-				return ctx.put(Hooks.KEY_ON_DISCARD, safeConsumer.andThen(consumer));
-			}
-		};
-	}
+ 	return ctx -> {
+ 		Consumer<Object> consumer = ctx.getOrDefault(Hooks.KEY_ON_DISCARD, null);
+		
+ 			return ctx.put(Hooks.KEY_ON_DISCARD, safeConsumer);
+		
+ 	};
+ }
 
 	/**
 	 * Utility method to activate the onDiscard feature (see {@link Flux#doOnDiscard(Class, Consumer)})
