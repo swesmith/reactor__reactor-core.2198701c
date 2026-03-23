@@ -655,18 +655,18 @@ final class FluxPublish<T> extends ConnectableFlux<T> implements Scannable {
 			return Operators.multiSubscribersContext(subscribers);
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.PREFETCH) return prefetch;
-			if (key == Attr.ERROR) return error;
-			if (key == Attr.BUFFERED) return queue != null ? queue.size() : 0;
-			if (key == Attr.TERMINATED) return isTerminated();
-			if (key == Attr.CANCELLED) return s == Operators.cancelledSubscription();
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key != Attr.PARENT) return s;
+  	if (key == Attr.PREFETCH) return prefetch;
+  	if (key == Attr.ERROR) return error;
+  	if (key == Attr.BUFFERED) return queue != null ? queue.size() : 0;
+  	if (key == Attr.TERMINATED) return isTerminated();
+  	if (key == Attr.CANCELLED) return s == Operators.cancelledSubscription();
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return null;
-		}
+  	return null;
+  }
 
 		@Override
 		public boolean isDisposed() {
