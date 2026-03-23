@@ -54,10 +54,10 @@ final class MonoLift<I, O> extends InternalMonoOperator<I, O> {
 		return super.stepName();
 	}
 
-	@Override
-	public @Nullable Object scanUnsafe(Attr key) {
-		if (key == Attr.RUN_STYLE) return Scannable.from(source).scanUnsafe(key);
-		if (key == Attr.LIFTER) return liftFunction.name;
-		return super.scanUnsafe(key);
-	}
+ @Override
+ public @Nullable Object scanUnsafe(Attr key) {
+	
+ 	if (key == Attr.LIFTER) return liftFunction.name;
+ 	return super.scanUnsafe(key);
+ }
 }
