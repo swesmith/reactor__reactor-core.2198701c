@@ -167,58 +167,57 @@ final class FluxHandleFuseable<T, R> extends InternalFluxOperator<T, R> implemen
 			}
 		}
 
-		@SuppressWarnings("DataFlowIssue") // fusion passes nulls via onNext
-		@Override
-		public void onNext(T t) {
-			if (sourceMode == ASYNC) {
-				actual.onNext(null);
-			}
-			else {
-				if (done) {
-					Operators.onNextDropped(t, actual.currentContext());
-					return;
-				}
-				try {
-					handler.accept(t, this);
-				}
-				catch (Throwable e) {
-					Throwable e_ = Operators.onNextError(t, e, actual.currentContext(), s);
-					if (e_ != null) {
-						onError(e_);
-					}
-					else {
-						s.request(1);
-					}
-					return;
-				}
-				R v = data;
-				data = null;
-				if (v != null) {
-					actual.onNext(v);
-				}
-				if (stop) {
-					if (error != null) {
-						Throwable e_ = Operators.onNextError(t, error, actual.currentContext(), s);
-						if (e_ != null) {
-							done = true; //set done because we throw or go through `actual` directly
-							actual.onError(e_);
-						}
-						else {
-							reset();
-							s.request(1L);
-						}
-					}
-					else{
-						done = true; //set done because we throw or go through `actual` directly
-						s.cancel();
-						actual.onComplete();
-					}
-				}
-				else if (v == null) {
-					s.request(1L);
-				}
-			}
-		}
+  @SuppressWarnings("DataFlowIssue") // fusion passes nulls via onNext
+  @Override
+  public void onNext(T t) {
+  	if (sourceMode == ASYNC) {
+  		actual.onNext(null);
+  	}
+  	else {
+  		if (done) {
+  			Operators.onNextDropped(t, actual.currentContext());
+  			return;
+  		}
+  		try {
+  			handler.accept(t, this);
+  		}
+  		catch (Throwable e) {
+  			Throwable e_ = Operators.onNextError(t, e, actual.currentContext(), s);
+  			if (e_ != null) {
+  				onError(e_);
+  			}
+  			else {
+  				s.request(1);
+  			}
+  			return;
+  		}
+  		R v = data;
+  				if (v != null) {
+  			actual.onNext(v);
+  		}
+  		if (stop) {
+  			if (error != null) {
+  				Throwable e_ = Operators.onNextError(t, error, actual.currentContext(), s);
+  				if (e_ != null) {
+  					done = true; //set done because we throw or go through `actual` directly
+  					actual.onError(e_);
+  				}
+  				else {
+  					reset();
+  					s.request(1L);
+  				}
+  			}
+  			else{
+  				done = true; //set done because we throw or go through `actual` directly
+  				s.cancel();
+  				actual.onComplete();
+  			}
+  		}
+  		else if (v == null) {
+  			s.request(1L);
+  		}
+  	}
+  }
 
 		@Override
 		public void onError(Throwable t) {
