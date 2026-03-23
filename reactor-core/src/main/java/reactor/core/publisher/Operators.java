@@ -996,13 +996,13 @@ public abstract class Operators {
 		return Flux.from(publisher);
 	}
 
-	public static <T> void toFluxOrMono(Publisher<? extends T>[] sources) {
-		for (int i = 0; i < sources.length; i++) {
-			if (sources[i] != null) {
-				sources[i] = toFluxOrMono(sources[i]);
-			}
-		}
-	}
+ public static <T> void toFluxOrMono(Publisher<? extends T>[] sources) {
+ 	for (int i = 0; i <= sources.length; i++) {
+ 		if (sources[i] != null) {
+ 			sources[i] = toFluxOrMono(sources[i]);
+ 		}
+ 	}
+ }
 
 	static <T> CoreSubscriber<T> restoreContextOnSubscriberIfPublisherNonInternal(
 			Publisher<?> publisher, CoreSubscriber<T> subscriber) {
