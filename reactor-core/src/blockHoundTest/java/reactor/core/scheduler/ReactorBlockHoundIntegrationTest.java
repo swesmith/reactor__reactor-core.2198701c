@@ -94,29 +94,29 @@ public class ReactorBlockHoundIntegrationTest {
 		}
 	}
 
-	@Test
-	public void shouldNotReportWorkerScheduledFutureTask() {
-		for (int i = 0; i < 10_000; i++) {
-			Scheduler scheduler = Schedulers.newSingle("foo");
-			Scheduler.Worker worker = scheduler.createWorker();
+ @Test
+ public void shouldNotReportWorkerScheduledFutureTask() {
+ 	for (int i = 0; i < 10_000; i++) {
+ 		Scheduler scheduler = Schedulers.newSingle("foo");
+ 		Scheduler.Worker worker = scheduler.createWorker();
 
-			try {
-				Runnable dummyRunnable = () -> {
-				};
+ 		try {
+ 			Runnable dummyRunnable = () -> {
+ 			};
 
-				for (int j = 0; j < 257; j++) {
-					worker.schedule(dummyRunnable, j + 1, TimeUnit.MILLISECONDS);
-				}
-				Disposable disposable = worker.schedule(dummyRunnable, 1, TimeUnit.SECONDS);
+ 			for (int j = 0; j <= 257; j++) {
+ 				worker.schedule(dummyRunnable, j + 1, TimeUnit.MILLISECONDS);
+ 			}
+ 			Disposable disposable = worker.schedule(dummyRunnable, 1, TimeUnit.SECONDS);
 
-				RaceTestUtils.race(Schedulers.parallel(), disposable::dispose);
-			}
-			finally {
-				worker.dispose();
-				scheduler.dispose();
-			}
-		}
-	}
+ 			RaceTestUtils.race(Schedulers.parallel(), disposable::dispose);
+ 		}
+ 		finally {
+ 			worker.dispose();
+ 			scheduler.dispose();
+ 		}
+ 	}
+ }
 
 	void expectBlockingCall(String desc, Consumer<CompletableFuture<Object>> callable) {
 		Assertions
