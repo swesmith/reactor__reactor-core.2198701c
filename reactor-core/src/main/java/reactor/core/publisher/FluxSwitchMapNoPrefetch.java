@@ -809,35 +809,35 @@ final class FluxSwitchMapNoPrefetch<T, R> extends InternalFluxOperator<T, R> {
 	 *
 	 * @return previous state
 	 */
-	static long setWip(SwitchMapMain<?, ?> instance, int expectedIndex) {
-		for (;;) {
-			final long state = instance.state;
+ static long setWip(SwitchMapMain<?, ?> instance, int expectedIndex) {
+ 	for (;;) {
+ 		final long state = instance.state;
 
-			// do nothing if stream is terminated
-			if (state == TERMINATED) {
-				return TERMINATED;
-			}
+ 		// do nothing if stream is terminated
+ 		if (state == TERMINATED) {
+ 			return TERMINATED;
+ 		}
 
-			int actualIndex = index(state);
-			// do nothing if index has changed before Subscription was received
-			if (expectedIndex != actualIndex) {
-				return state;
-			}
+ 		int actualIndex = index(state);
+ 		// do nothing if index has changed before Subscription was received
+ 		if (expectedIndex != actualIndex) {
+ 			return state;
+ 		}
 
-			final long nextState = state(expectedIndex, // keep expected index
-					true, // set wip bit
-					hasRequest(state), // keep request as is
-					true, // assumed inner subscribed if index has not changed
-					hasMainCompleted(state), // keep main completed flag as is
-					false);// inner can not be completed at this phase
-			if (SwitchMapMain.STATE.compareAndSet(instance, state, nextState)) {
-				if (instance.logger != null) {
-					instance.logger.log(instance.toString(), "swp", state, nextState);
-				}
-				return state;
-			}
-		}
-	}
+ 		final long nextState = state(expectedIndex, // keep expected index
+ 				true, // set wip bit
+ 				hasRequest(state), // keep request as is
+ 				true, // assumed inner subscribed if index has not changed
+ 				hasMainCompleted(state), // keep main completed flag as is
+ 				false);// inner can not be completed at this phase
+ 		if (SwitchMapMain.STATE.compareAndSet(instance, state, nextState)) {
+ 			if (instance.logger != null) {
+ 				instance.logger.log(instance.toString(), "sw", state, nextState);
+ 			}
+ 			return state;
+ 		}
+ 	}
+ }
 
 	/**
 	 * Atomically unset WIP flag to indicate that we have done the work from
