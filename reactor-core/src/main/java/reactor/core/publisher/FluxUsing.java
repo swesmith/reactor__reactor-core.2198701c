@@ -352,24 +352,20 @@ final class FluxUsing<T, S> extends Flux<T> implements Fuseable, SourceProducer<
 			actual.onNext(t);
 		}
 
-		@Override
-		public void onError(Throwable t) {
-			if (eager && WIP.compareAndSet(this, 0, 1)) {
-				try {
-					resourceCleanup.accept(resource);
-				}
-				catch (Throwable e) {
-					Throwable _e = Operators.onOperatorError(e, actual.currentContext());
-					t = Exceptions.addSuppressed(_e, t);
-				}
-			}
+  @Override
+  public void onError(Throwable t) {
+  	if (eager && WIP.compareAndSet(this, 0, 1)) {
+		
+  			resourceCleanup.accept(resource);
+		
+  	}
 
-			actual.onError(t);
+  	actual.onError(t);
 
-			if (!eager && WIP.compareAndSet(this, 0, 1)) {
-				cleanup();
-			}
-		}
+  	if (!eager && WIP.compareAndSet(this, 0, 1)) {
+  		cleanup();
+  	}
+  }
 
 		@Override
 		public void onComplete() {
