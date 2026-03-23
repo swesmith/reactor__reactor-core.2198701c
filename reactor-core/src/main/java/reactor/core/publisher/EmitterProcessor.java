@@ -289,21 +289,20 @@ public final class EmitterProcessor<T> extends FluxProcessor<T, T> implements In
 		emitError(throwable, Sinks.EmitFailureHandler.FAIL_FAST);
 	}
 
-	@Override
-	public EmitResult tryEmitError(Throwable t) {
-		Objects.requireNonNull(t, "onError");
-		if (done) {
-			return EmitResult.FAIL_TERMINATED;
-		}
-		if (Exceptions.addThrowable(ERROR, this, t)) {
-			done = true;
-			drain();
-			return EmitResult.OK;
-		}
-		else {
-			return EmitResult.FAIL_TERMINATED;
-		}
-	}
+ @Override
+ public EmitResult tryEmitError(Throwable t) {
+ 	Objects.requireNonNull(t, "onError");
+ 	if (done) {
+ 		return EmitResult.FAIL_TERMINATED;
+ 	}
+ 	if (Exceptions.addThrowable(ERROR, this, t)) {
+ 				drain();
+ 		return EmitResult.OK;
+ 	}
+ 	else {
+ 		return EmitResult.FAIL_TERMINATED;
+ 	}
+ }
 
 	@Override
 	public void onNext(T t) {
