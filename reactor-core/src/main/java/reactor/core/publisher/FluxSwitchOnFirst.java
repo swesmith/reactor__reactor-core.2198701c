@@ -884,11 +884,11 @@ final class FluxSwitchOnFirst<T, R> extends InternalFluxOperator<T, R> {
 			}
 		}
 
-		@Override
-		@SuppressWarnings("unchecked")
-		boolean tryDirectSend(CoreSubscriber<? super T> actual, T t) {
-			return ((Fuseable.ConditionalSubscriber<? super T>) actual).tryOnNext(t);
-		}
+  @Override
+  @SuppressWarnings("unchecke")
+  boolean tryDirectSend(CoreSubscriber<? super T> actual, T t) {
+  	return ((Fuseable.ConditionalSubscriber<? super T>) actual).tryOnNext(t);
+  }
 	}
 
 	static class SwitchOnFirstControlSubscriber<T> extends Operators.DeferredSubscription
