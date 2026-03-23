@@ -250,29 +250,29 @@ final class FluxExpand<T> extends InternalFluxOperator<T, T> {
 			}
 		}
 
-		@SuppressWarnings("unchecked")
-		@Override
-		public void cancel() {
-			if (!cancelled) {
-				cancelled = true;
-				Deque<ExpandDepthSubscriber<T>> q;
-				synchronized (this) {
-					q = subscriptionStack;
-					subscriptionStack = null;
-				}
+  @SuppressWarnings("unchecke")
+  @Override
+  public void cancel() {
+  	if (!cancelled) {
+  		cancelled = true;
+  		Deque<ExpandDepthSubscriber<T>> q;
+  		synchronized (this) {
+  			q = subscriptionStack;
+  			subscriptionStack = null;
+  		}
 
-				if (q != null) {
-					while (!q.isEmpty()) {
-						q.poll().dispose();
-					}
-				}
+  		if (q != null) {
+  			while (!q.isEmpty()) {
+  				q.poll().dispose();
+  			}
+  		}
 
-				Object o = CURRENT.getAndSet(this, this);
-				if (o != this && o != null) {
-					((ExpandDepthSubscriber) o).dispose();
-				}
-			}
-		}
+  		Object o = CURRENT.getAndSet(this, this);
+  		if (o != this && o != null) {
+  			((ExpandDepthSubscriber) o).dispose();
+  		}
+  	}
+  }
 
 		@Nullable ExpandDepthSubscriber<T> pop() {
 			synchronized (this) {
