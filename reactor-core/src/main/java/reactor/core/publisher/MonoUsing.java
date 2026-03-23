@@ -67,52 +67,51 @@ final class MonoUsing<T, S> extends Mono<T> implements Fuseable, SourceProducer<
 		this.eager = eager;
 	}
 
-	@Override
-	public void subscribe(CoreSubscriber<? super T> actual) {
-		S resource;
+ @Override
+ public void subscribe(CoreSubscriber<? super T> actual) {
+ 	S resource;
 
-		try {
-			resource = resourceSupplier.call();
-		}
-		catch (Throwable e) {
-			Operators.error(actual, Operators.onOperatorError(e, actual.currentContext()));
-			return;
-		}
+ 	try {
+ 		resource = resourceSupplier.call();
+ 	}
+ 	catch (Throwable e) {
+ 		Operators.error(actual, Operators.onOperatorError(e, actual.currentContext()));
+ 		return;
+ 	}
 
-		Mono<? extends T> p;
+ 	Mono<? extends T> p;
 
-		try {
-			p = Mono.fromDirect(Objects.requireNonNull(sourceFactory.apply(resource),
-					"The sourceFactory returned a null value"));
-		}
-		catch (Throwable e) {
+ 	try {
+ 		p = Mono.fromDirect(Objects.requireNonNull(sourceFactory.apply(resource),
+ 				"The sourceFactory returned a null value"));
+ 	}
+ 	catch (Throwable e) {
 
-			try {
-				resourceCleanup.accept(resource);
-			}
-			catch (Throwable ex) {
-				e = Exceptions.addSuppressed(ex, Operators.onOperatorError(e, actual.currentContext()));
-			}
+ 		try {
+ 			resourceCleanup.accept(resource);
+ 		}
+ 		catch (Throwable ex) {
+ 			e = Exceptions.addSuppressed(ex, Operators.onOperatorError(e, actual.currentContext()));
+ 		}
 
-			Operators.error(actual, Operators.onOperatorError(e, actual.currentContext()));
-			return;
-		}
+ 		Operators.error(actual, Operators.onOperatorError(e, actual.currentContext()));
+ 		return;
+ 	}
 
-		if (p instanceof Fuseable) {
-			p.subscribe(new MonoUsingSubscriber<>(actual,
-					resourceCleanup,
-					resource,
-					eager,
-					true));
-		}
-		else {
-			p.subscribe(new MonoUsingSubscriber<>(actual,
-					resourceCleanup,
-					resource,
-					eager,
-					false));
-		}
-	}
+ 	if (p instanceof Fuseable) {
+ 		p.subscribe(new MonoUsingSubscriber<>(actual,
+ 				resourceCleanup,
+ 				resource,
+ 				eager,
+ 				false));
+ 	} else {
+ 		p.subscribe(new MonoUsingSubscriber<>(actual,
+ 				resourceCleanup,
+ 				resource,
+ 				eager,
+ 				true));
+ 	}
+ }
 
 	@Override
 	public @Nullable Object scanUnsafe(Attr key) {
