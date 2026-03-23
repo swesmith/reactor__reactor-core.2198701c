@@ -806,47 +806,47 @@ final class FluxBufferTimeout<T, C extends Collection<? super T>> extends Intern
 			}
 		}
 
-		void flushCallback(@Nullable T ev) { //TODO investigate ev not used
-			final C v;
-			boolean flush = false;
-			synchronized (this) {
-				v = values;
-				if (v != null && !v.isEmpty()) {
-					values = bufferSupplier.get();
-					flush = true;
-				}
-			}
+  void flushCallback(@Nullable T ev) { //TODO investigate ev not used
+  	final C v;
+  	boolean flush = false;
+  	synchronized (this) {
+  		v = values;
+  		if (v != null && !v.isEmpty()) {
+  			values = bufferSupplier.get();
+  			flush = true;
+  		}
+  	}
 
-			if (flush) {
-				long r = requested;
-				if (r != 0L) {
-					if (r != Long.MAX_VALUE) {
-						long next;
-						for (;;) {
-							next = r - 1;
-							if (REQUESTED.compareAndSet(this, r, next)) {
-								actual.onNext(v);
-								return;
-							}
+  	if (flush) {
+  		long r = requested;
+  		if (r != 0L) {
+  			if (r != Long.MAX_VALUE) {
+  				long next;
+  				for (;;) {
+  					next = r - 1;
+  					if (REQUESTED.compareAndSet(this, r, next)) {
+  						actual.onNext(v);
+  						return;
+  					}
 
-							r = requested;
-							if (r <= 0L) {
-								break;
-							}
-						}
-					}
-					else {
-						actual.onNext(v);
-						return;
-					}
-				}
+  					r = requested;
+  					if (r <= 0L) {
+  						break;
+  					}
+  				}
+  			}
+  			else {
+  				actual.onNext(v);
+  				return;
+  			}
+  		}
 
-				cancel();
-				actual.onError(Exceptions.failWithOverflow(
-						"Could not emit buffer due to lack of requests"));
-				Operators.onDiscardMultiple(v, this.actual.currentContext());
-			}
-		}
+  		cancel();
+  		actual.onError(Exceptions.failWithOverflow(
+  				"Could not emit buffer due to lack of request"));
+  		Operators.onDiscardMultiple(v, this.actual.currentContext());
+  	}
+  }
 
 		@Override
 		public @Nullable Object scanUnsafe(Attr key) {
