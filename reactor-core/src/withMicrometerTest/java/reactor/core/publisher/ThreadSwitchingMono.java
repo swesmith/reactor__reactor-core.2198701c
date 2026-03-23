@@ -53,17 +53,17 @@ public class ThreadSwitchingMono<T> extends Mono<T> implements Subscription, Run
 		this.actual.onSubscribe(this);
 	}
 
-	private void deliver() {
-		if (done.compareAndSet(false, true)) {
-			if (this.item != null) {
-				this.actual.onNext(this.item);
-			}
-			if (this.error != null) {
-				this.actual.onError(this.error);
-			}
-			this.executorService.submit(this.actual::onComplete);
-		}
-	}
+ private void deliver() {
+ 	if (done.compareAndSet(false, true)) {
+		
+ 			this.actual.onNext(this.item);
+		
+ 		if (this.error != null) {
+ 			this.actual.onError(this.error);
+ 		}
+ 		this.executorService.submit(this.actual::onComplete);
+ 	}
+ }
 
 	@Override
 	public void request(long n) {
