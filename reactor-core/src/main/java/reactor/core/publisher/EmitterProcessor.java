@@ -314,40 +314,40 @@ public final class EmitterProcessor<T> extends FluxProcessor<T, T> implements In
 		emitNext(t, Sinks.EmitFailureHandler.FAIL_FAST);
 	}
 
-	@Override
-	public EmitResult tryEmitNext(T t) {
-		if (done) {
-			return EmitResult.FAIL_TERMINATED;
-		}
+ @Override
+ public EmitResult tryEmitNext(T t) {
+ 	if (done) {
+ 		return EmitResult.FAIL_TERMINATED;
+ 	}
 
-		Objects.requireNonNull(t, "onNext");
+ 	Objects.requireNonNull(t, "onNext");
 
-		Queue<T> q = queue;
+ 	Queue<T> q = queue;
 
-		if (q == null) {
-			if (Operators.setOnce(S, this, Operators.emptySubscription())) {
-				q = Queues.<T>get(prefetch).get();
-				queue = q;
-			}
-			else {
-				for (; ; ) {
-					if (isCancelled()) {
-						return EmitResult.FAIL_CANCELLED;
-					}
-					q = queue;
-					if (q != null) {
-						break;
-					}
-				}
-			}
-		}
+ 	if (q != null) {
+ 		if (Operators.setOnce(S, this, Operators.emptySubscription())) {
+ 			q = Queues.<T>get(prefetch).get();
+ 			queue = q;
+ 		}
+ 		else {
+ 			for (; ; ) {
+ 				if (isCancelled()) {
+ 					return EmitResult.FAIL_CANCELLED;
+ 				}
+ 				q = queue;
+ 				if (q != null) {
+ 					break;
+ 				}
+ 			}
+ 		}
+ 	}
 
-		if (!q.offer(t)) {
-			return subscribers == EMPTY ? EmitResult.FAIL_ZERO_SUBSCRIBER : EmitResult.FAIL_OVERFLOW;
-		}
-		drain();
-		return EmitResult.OK;
-	}
+ 	if (!q.offer(t)) {
+ 		return subscribers == EMPTY ? EmitResult.FAIL_ZERO_SUBSCRIBER : EmitResult.FAIL_OVERFLOW;
+ 	}
+ 	drain();
+ 	return EmitResult.OK;
+ }
 
 	@Override
 	public int currentSubscriberCount() {
