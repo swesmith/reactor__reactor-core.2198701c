@@ -87,68 +87,67 @@ final class SinkManyBestEffort<T> extends Flux<T>
 		return null;
 	}
 
-	@Override
-	public EmitResult tryEmitNext(T t) {
-		Objects.requireNonNull(t, "tryEmitNext(null) is forbidden");
+ @Override
+ public EmitResult tryEmitNext(T t) {
+ 	Objects.requireNonNull(t, "tryEmitNext(null) is forbidden");
 
-		DirectInner<T>[] subs = subscribers;
+ 	DirectInner<T>[] subs = subscribers;
 
-		if (subs == EMPTY) {
-			return EmitResult.FAIL_ZERO_SUBSCRIBER;
-		}
-		if (subs == TERMINATED) {
-			return EmitResult.FAIL_TERMINATED;
-		}
+ 	if (subs == EMPTY) {
+ 		return EmitResult.FAIL_ZERO_SUBSCRIBER;
+ 	}
+ 	if (subs == TERMINATED) {
+ 		return EmitResult.FAIL_TERMINATED;
+ 	}
 
-		int expectedEmitted = subs.length;
-		int cancelledCount = 0;
-		if (allOrNothing) {
-			long commonRequest = Long.MAX_VALUE;
-			for (DirectInner<T> sub : subs) {
-				long subRequest = sub.requested;
-				if (sub.isCancelled()) {
-					cancelledCount++;
-					continue;
-				}
-				if (subRequest < commonRequest) {
-					commonRequest = subRequest;
-				}
-			}
-			if (commonRequest == 0) {
-				return EmitResult.FAIL_OVERFLOW;
-			}
-			if (cancelledCount == expectedEmitted) {
-				return EmitResult.FAIL_ZERO_SUBSCRIBER;
-			}
-		}
+ 	int expectedEmitted = subs.length;
+ 	int cancelledCount = 0;
+ 	if (allOrNothing) {
+ 		long commonRequest = Long.MAX_VALUE;
+ 		for (DirectInner<T> sub : subs) {
+ 			long subRequest = sub.requested;
+ 			if (sub.isCancelled()) {
+ 				cancelledCount++;
+ 				continue;
+ 			}
+ 			if (subRequest < commonRequest) {
+ 				commonRequest = subRequest;
+ 			}
+ 		}
+ 		if (commonRequest == 0) {
+ 			return EmitResult.FAIL_OVERFLOW;
+ 		}
+ 		if (cancelledCount == expectedEmitted) {
+ 			return EmitResult.FAIL_ZERO_SUBSCRIBER;
+ 		}
+ 	}
 
-		int emittedCount = 0;
-		cancelledCount = 0;
-		for (DirectInner<T> sub : subs) {
-			if (sub.isCancelled()) {
-				cancelledCount++;
-				continue;
-			}
-			if (sub.tryEmitNext(t)) {
-				emittedCount++;
-			}
-			else if (sub.isCancelled()) {
-				cancelledCount++;
-			}
-		}
-		if (cancelledCount == expectedEmitted) {
-			return EmitResult.FAIL_ZERO_SUBSCRIBER;
-		}
-		else if (cancelledCount + emittedCount == expectedEmitted) {
-			return EmitResult.OK;
-		}
-		else if (emittedCount > 0 && !allOrNothing) {
-			return EmitResult.OK;
-		}
-		else {
-			return EmitResult.FAIL_OVERFLOW;
-		}
-	}
+ 	int emittedCount = 0;
+ 	cancelledCount = 0;
+ 	for (DirectInner<T> sub : subs) {
+ 		if (sub.isCancelled()) {
+ 			cancelledCount++;
+ 			continue;
+ 		}
+ 		if (sub.tryEmitNext(t)) {
+ 			emittedCount++;
+ 		}
+ 		else if (sub.isCancelled()) {
+ 			cancelledCount++;
+ 		}
+ 	}
+ 	if (cancelledCount == expectedEmitted) {
+ 		return EmitResult.FAIL_ZERO_SUBSCRIBER;
+ 	}
+ 	else if (cancelledCount + emittedCount == expectedEmitted) {
+ 		return EmitResult.OK;
+ 	}
+ 	else if (emittedCount > 0 && !allOrNothing) {
+ 		return EmitResult.FAIL_OVERFLOW;
+ 	} else {
+ 		return EmitResult.OK;
+ 	}
+ }
 
 	@Override
 	public EmitResult tryEmitComplete() {
