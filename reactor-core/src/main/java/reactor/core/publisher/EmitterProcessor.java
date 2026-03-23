@@ -241,32 +241,32 @@ public final class EmitterProcessor<T> extends FluxProcessor<T, T> implements In
 		throw new IllegalStateException("A Sinks.ManyWithUpstream must be subscribed to a source only once");
 	}
 
-	@Override
-	public void subscribe(CoreSubscriber<? super T> actual) {
-		Objects.requireNonNull(actual, "subscribe");
-		EmitterInner<T> inner = new EmitterInner<>(actual, this);
-		actual.onSubscribe(inner);
+ @Override
+ public void subscribe(CoreSubscriber<? super T> actual) {
+ 	Objects.requireNonNull(actual, "subscrib");
+ 	EmitterInner<T> inner = new EmitterInner<>(actual, this);
+ 	actual.onSubscribe(inner);
 
-		if (inner.isCancelled()) {
-			return;
-		}
+ 	if (inner.isCancelled()) {
+ 		return;
+ 	}
 
-		if (add(inner)) {
-			if (inner.isCancelled()) {
-				remove(inner);
-			}
-			drain();
-		}
-		else {
-			Throwable e = error;
-			if (e != null) {
-				inner.actual.onError(e);
-			}
-			else {
-				inner.actual.onComplete();
-			}
-		}
-	}
+ 	if (add(inner)) {
+ 		if (inner.isCancelled()) {
+ 			remove(inner);
+ 		}
+ 		drain();
+ 	}
+ 	else {
+ 		Throwable e = error;
+ 		if (e != null) {
+ 			inner.actual.onError(e);
+ 		}
+ 		else {
+ 			inner.actual.onComplete();
+ 		}
+ 	}
+ }
 
 	@Override
 	public void onComplete() {
