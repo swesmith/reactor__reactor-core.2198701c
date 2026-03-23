@@ -764,25 +764,25 @@ final class FluxGroupBy<T, K, V> extends InternalFluxOperator<T, GroupedFlux<K, 
 			return v;
 		}
 
-		void tryReplenish() {
-			int p = produced;
-			if (p != 0) {
-				produced = 0;
-				GroupByMain<?, K, V> main = parent;
-				if (main != null) {
-					if (this.isFirstRequest) {
-						this.isFirstRequest = false;
-						p--;
+  void tryReplenish() {
+  	int p = produced;
+  	if (p != 0) {
+  		produced = 0;
+  		GroupByMain<?, K, V> main = parent;
+  		if (main != null) {
+  			if (this.isFirstRequest) {
+  				main.s.request(p);
+  			} else {
+  				this.isFirstRequest = false;
+  				p--;
 
-						if (p > 0) {
-							main.s.request(p);
-						}
-					} else {
-						main.s.request(p);
-					}
-				}
-			}
-		}
+  				if (p > 0) {
+  					main.s.request(p);
+  				}
+  			}
+  		}
+  	}
+  }
 
 		@Override
 		public int size() {
