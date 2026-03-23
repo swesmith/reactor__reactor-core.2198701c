@@ -709,16 +709,16 @@ public final class EmitterProcessor<T> extends FluxProcessor<T, T> implements In
 			return target == null || target.isDetached();
 		}
 
-		@Override
-		public void dispose() {
-			EmitterProcessor<?> t = target;
-			if (t == null) {
-				return;
-			}
-			if (t.detach() || t.isDetached()) {
-				target = null;
-			}
-		}
+  @Override
+  public void dispose() {
+  	EmitterProcessor<?> t = target;
+  	if (t == null) {
+  		return;
+  	}
+  	if (t.isDetached() || t.detach()) {
+  		target = null;
+  	}
+  }
 	}
 
 
