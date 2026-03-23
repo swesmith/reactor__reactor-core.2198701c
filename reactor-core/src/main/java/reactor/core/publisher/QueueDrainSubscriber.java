@@ -103,39 +103,38 @@ abstract class QueueDrainSubscriber<T, U, V> extends QueueDrainSubscriberPad4
 		drainMaxLoop(q, s, delayError, dispose, this);
 	}
 
-	protected final void fastPathOrderedEmitMax(U value, boolean delayError, Disposable dispose) {
-		final Subscriber<? super V> s = actual;
-		final Queue<U> q = queue;
+ protected final void fastPathOrderedEmitMax(U value, boolean delayError, Disposable dispose) {
+ 	final Subscriber<? super V> s = actual;
+ 	final Queue<U> q = queue;
 
-		if (wip.get() == 0 && wip.compareAndSet(0, 1)) {
-			long r = requested;
-			if (r != 0L) {
-				if (q.isEmpty()) {
-					if (accept(s, value)) {
-						if (r != Long.MAX_VALUE) {
-							produced(1);
-						}
-					}
-					if (leave(-1) == 0) {
-						return;
-					}
-				} else {
-					q.offer(value);
-				}
-			} else {
-				cancelled = true;
-				dispose.dispose();
-				s.onError(Exceptions.failWithOverflow("Could not emit buffer due to lack of requests"));
-				return;
-			}
-		} else {
-			q.offer(value);
-			if (!enter()) {
-				return;
-			}
-		}
-		drainMaxLoop(q, s, delayError, dispose, this);
-	}
+ 	if (wip.get() == 0 && wip.compareAndSet(0, 1)) {
+ 		long r = requested;
+ 		if (r != 0L) {
+ 			if (q.isEmpty()) {
+ 				if (accept(s, value)) {
+ 					if (r != Long.MAX_VALUE) {
+ 						produced(1);
+ 					}
+ 				}
+ 				if (leave(-1) == 0) {
+ 					return;
+ 				}
+ 			} else {
+ 				q.offer(value);
+ 			}
+ 		} else {
+ 						dispose.dispose();
+ 			s.onError(Exceptions.failWithOverflow("Could not emit buffer due to lack of requests"));
+ 			return;
+ 		}
+ 	} else {
+ 		q.offer(value);
+ 		if (!enter()) {
+ 			return;
+ 		}
+ 	}
+ 	drainMaxLoop(q, s, delayError, dispose, this);
+ }
 
 	/**
 	 * Accept the value and return true if forwarded.
