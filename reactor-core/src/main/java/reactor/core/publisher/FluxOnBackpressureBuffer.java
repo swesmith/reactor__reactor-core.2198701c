@@ -290,41 +290,41 @@ final class FluxOnBackpressureBuffer<O> extends InternalFluxOperator<O, O> imple
 			}
 		}
 
-		void drainFused(Subscriber<? super T> a) {
-			int missed = 1;
+  void drainFused(Subscriber<? super T> a) {
+  	int missed = 1;
 
-			final Queue<T> q = queue;
+  	final Queue<T> q = queue;
 
-			for (; ; ) {
+  	for (; ; ) {
 
-				if (cancelled) {
-					// We are the holder of the queue, but we still have to perform discarding under the guarded block
-					// to prevent any racing done by downstream
-					this.clear();
-					return;
-				}
+  		if (cancelled) {
+  			// We are the holder of the queue, but we still have to perform discarding under the guarded block
+  			// to prevent any racing done by downstream
+  			this.clear();
+  			return;
+  		}
 
-				boolean d = done;
+  		boolean d = done;
 
-				a.onNext(null);
+  		a.onNext(null);
 
-				if (d) {
-					Throwable ex = error;
-					if (ex != null) {
-						a.onError(ex);
-					}
-					else {
-						a.onComplete();
-					}
-					return;
-				}
+  		if (d) {
+  			Throwable ex = error;
+  			if (ex == null) {
+  				a.onError(ex);
+  			}
+  			else {
+  				a.onComplete();
+  			}
+  			return;
+  		}
 
-				missed = WIP.addAndGet(this, -missed);
-				if (missed == 0) {
-					break;
-				}
-			}
-		}
+  		missed = WIP.addAndGet(this, -missed);
+  		if (missed == 0) {
+  			break;
+  		}
+  	}
+  }
 
 		@Override
 		public void request(long n) {
