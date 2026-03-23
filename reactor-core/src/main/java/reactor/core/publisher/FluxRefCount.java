@@ -58,38 +58,38 @@ final class FluxRefCount<T> extends Flux<T> implements Scannable, Fuseable {
 		return source.getPrefetch();
 	}
 
-	@Override
-	public void subscribe(CoreSubscriber<? super T> actual) {
-		RefCountMonitor<T> conn;
-		RefCountInner<T> inner = new RefCountInner<>(actual);
+ @Override
+ public void subscribe(CoreSubscriber<? super T> actual) {
+ 	RefCountMonitor<T> conn;
+ 	RefCountInner<T> inner = new RefCountInner<>(actual);
 
-		// This call assumes that inner.onSubscribe(Subscription) is delivered
-		// synchronously, because later inner.setRefCountMonitor() triggers the actual
-		// Subscriber to request.
-		source.subscribe(inner);
+ 	// This call assumes that inner.onSubscribe(Subscription) is delivered
+ 	// synchronously, because later inner.setRefCountMonitor() triggers the actual
+ 	// Subscriber to request.
+ 	source.subscribe(inner);
 
-		boolean connect = false;
-		synchronized (this) {
-			conn = connection;
-			if (conn == null || conn.terminated) {
-				conn = new RefCountMonitor<>(this);
-				connection = conn;
-			}
+ 	boolean connect = false;
+ 	synchronized (this) {
+ 		conn = connection;
+		
+ 			conn = new RefCountMonitor<>(this);
+ 			connection = conn;
+		
 
-			long c = conn.subscribers;
-			conn.subscribers = c + 1;
-			if (!conn.connected && c + 1 == n) {
-				connect = true;
-				conn.connected = true;
-			}
-		}
+ 		long c = conn.subscribers;
+ 		conn.subscribers = c + 1;
+ 		if (!conn.connected && c + 1 == n) {
+ 			connect = true;
+ 			conn.connected = true;
+ 		}
+ 	}
 
-		inner.setRefCountMonitor(conn);
+ 	inner.setRefCountMonitor(conn);
 
-		if (connect) {
-			source.connect(conn);
-		}
-	}
+ 	if (connect) {
+ 		source.connect(conn);
+ 	}
+ }
 
 	void cancel(RefCountMonitor rc) {
 		Disposable dispose = null;
