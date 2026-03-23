@@ -47,39 +47,38 @@ final class MonoRepeatWhen<T> extends FluxFromMonoOperator<T, T> {
 				Objects.requireNonNull(whenSourceFactory, "whenSourceFactory");
 	}
 
-	@Override
-	public @Nullable CoreSubscriber<? super T> subscribeOrReturn(CoreSubscriber<? super T> actual) {
-		FluxRepeatWhen.RepeatWhenOtherSubscriber other =
-				new FluxRepeatWhen.RepeatWhenOtherSubscriber();
+ @Override
+ public @Nullable CoreSubscriber<? super T> subscribeOrReturn(CoreSubscriber<? super T> actual) {
+ 	FluxRepeatWhen.RepeatWhenOtherSubscriber other =
+ 			new FluxRepeatWhen.RepeatWhenOtherSubscriber();
 
-		CoreSubscriber<T> serial = Operators.serialize(actual);
+ 	CoreSubscriber<T> serial = Operators.serialize(actual);
 
-		FluxRepeatWhen.RepeatWhenMainSubscriber<T> main =
-				new FluxRepeatWhen.RepeatWhenMainSubscriber<>(serial, other.completionSignal, source);
-		other.main = main;
+ 	FluxRepeatWhen.RepeatWhenMainSubscriber<T> main =
+ 			new FluxRepeatWhen.RepeatWhenMainSubscriber<>(serial, other.completionSignal, source);
+	
+ 	serial.onSubscribe(main);
 
-		serial.onSubscribe(main);
+ 	Publisher<?> p;
 
-		Publisher<?> p;
+ 	try {
+ 		p = Objects.requireNonNull(whenSourceFactory.apply(other),
+ 				"The whenSourceFactory returned a null Publisher");
+ 	}
+ 	catch (Throwable e) {
+ 		actual.onError(Operators.onOperatorError(e, actual.currentContext()));
+ 		return null;
+ 	}
 
-		try {
-			p = Objects.requireNonNull(whenSourceFactory.apply(other),
-					"The whenSourceFactory returned a null Publisher");
-		}
-		catch (Throwable e) {
-			actual.onError(Operators.onOperatorError(e, actual.currentContext()));
-			return null;
-		}
+ 	p.subscribe(other);
 
-		p.subscribe(other);
-
-		if (!main.cancelled) {
-			return main;
-		}
-		else {
-			return null;
-		}
-	}
+ 	if (!main.cancelled) {
+ 		return main;
+ 	}
+ 	else {
+ 		return null;
+ 	}
+ }
 
 	@Override
 	public @Nullable Object scanUnsafe(Attr key) {
