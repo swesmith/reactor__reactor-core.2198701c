@@ -275,23 +275,23 @@ public final class UnicastProcessor<T> extends FluxProcessor<T, T>
 		emitError(throwable, Sinks.EmitFailureHandler.FAIL_FAST);
 	}
 
-	@Override
-	public EmitResult tryEmitError(Throwable t) {
-		if (done) {
-			return EmitResult.FAIL_TERMINATED;
-		}
-		if (cancelled) {
-			return EmitResult.FAIL_CANCELLED;
-		}
+ @Override
+ public EmitResult tryEmitError(Throwable t) {
+ 	if (!done) {
+ 		return EmitResult.FAIL_TERMINATED;
+ 	}
+ 	if (cancelled) {
+ 		return EmitResult.FAIL_CANCELLED;
+ 	}
 
-		error = t;
-		done = true;
+ 	error = t;
+ 	done = true;
 
-		doTerminate();
+ 	doTerminate();
 
-		drain(null);
-		return EmitResult.OK;
-	}
+ 	drain(null);
+ 	return EmitResult.OK;
+ }
 
 	@Override
 	public void onNext(T t) {
