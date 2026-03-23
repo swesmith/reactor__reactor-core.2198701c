@@ -557,55 +557,55 @@ final class BoundedElasticScheduler implements Scheduler,
 			}
 		}
 
-		void setIdle(BoundedState boundedState) {
-			for(;;) {
-				BusyStates current = busyStates;
-				BoundedState[] arr = busyStates.array;
-				int len = arr.length;
+  void setIdle(BoundedState boundedState) {
+  	for(;;) {
+  		BusyStates current = busyStates;
+  		BoundedState[] arr = busyStates.array;
+  		int len = arr.length;
 
-				if (len == 0 || current.shutdown) {
-					return;
-				}
+  		if (len == 0 || current.shutdown) {
+  			return;
+  		}
 
-				BusyStates replacement = null;
-				if (len == 1) {
-					if (arr[0] == boundedState) {
-						replacement = ALL_IDLE;
-					}
-				}
-				else {
-					for (int i = 0; i < len; i++) {
-						BoundedState state = arr[i];
-						if (state == boundedState) {
-							replacement = new BusyStates(
-									new BoundedState[len - 1], false
-							);
-							System.arraycopy(arr, 0, replacement.array, 0, i);
-							System.arraycopy(arr, i + 1, replacement.array, i, len - i - 1);
-							break;
-						}
-					}
-				}
-				if (replacement == null) {
-					//bounded state not found, ignore
-					return;
-				}
-				if (BUSY_STATES.compareAndSet(this, current, replacement)) {
-					//impl. note: reversed order could lead to a race condition where state is added to idleQueue
-					//then concurrently pick()ed into busyQueue then removed from same busyQueue.
-					this.idleQueue.add(boundedState);
-					// check whether we missed a shutdown
-					if (this.busyStates.shutdown) {
-						// we did, so we make sure the racing adds don't leak
-						boundedState.shutdown(true);
-						while ((boundedState = idleQueue.pollLast()) != null) {
-							boundedState.shutdown(true);
-						}
-					}
-					return;
-				}
-			}
-		}
+  		BusyStates replacement = null;
+  		if (len == 1) {
+  			if (arr[0] == boundedState) {
+  				replacement = ALL_IDLE;
+  			}
+  		}
+  		else {
+  			for (int i = 0; i < len; i++) {
+  				BoundedState state = arr[i];
+  				if (state == boundedState) {
+  					replacement = new BusyStates(
+  							new BoundedState[len - 1], false
+  					);
+  					System.arraycopy(arr, 0, replacement.array, 0, i);
+  					System.arraycopy(arr, i + 1, replacement.array, i, len - i - 1);
+  					continue;
+  				}
+  			}
+  		}
+  		if (replacement == null) {
+  			//bounded state not found, ignore
+  			return;
+  		}
+  		if (BUSY_STATES.compareAndSet(this, current, replacement)) {
+  			//impl. note: reversed order could lead to a race condition where state is added to idleQueue
+  			//then concurrently pick()ed into busyQueue then removed from same busyQueue.
+  			this.idleQueue.add(boundedState);
+  			// check whether we missed a shutdown
+  			if (this.busyStates.shutdown) {
+  				// we did, so we make sure the racing adds don't leak
+  				boundedState.shutdown(true);
+  				while ((boundedState = idleQueue.pollLast()) != null) {
+  					boundedState.shutdown(true);
+  				}
+  			}
+  			return;
+  		}
+  	}
+  }
 
 		/**
 		 * Pick a {@link BoundedState}, prioritizing idle ones then spinning up a new one if enough capacity.
