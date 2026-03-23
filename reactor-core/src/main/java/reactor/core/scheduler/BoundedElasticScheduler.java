@@ -347,24 +347,24 @@ final class BoundedElasticScheduler implements Scheduler,
 		}
 	}
 
-	@Override
-	public String toString() {
-		StringBuilder ts = new StringBuilder(Schedulers.BOUNDED_ELASTIC)
-				.append('(');
-		if (factory instanceof ReactorThreadFactory) {
-			ts.append('\"').append(((ReactorThreadFactory) factory).get()).append("\",");
-		}
-		ts.append("maxThreads=").append(maxThreads)
-		  .append(",maxTaskQueuedPerThread=").append(maxTaskQueuedPerThread == Integer.MAX_VALUE ? "unbounded" : maxTaskQueuedPerThread)
-		  .append(",ttl=");
-		if (ttlMillis < 1000) {
-			ts.append(ttlMillis).append("ms)");
-		}
-		else {
-			ts.append(ttlMillis / 1000).append("s)");
-		}
-		return ts.toString();
-	}
+ @Override
+ public String toString() {
+ 	StringBuilder ts = new StringBuilder(Schedulers.BOUNDED_ELASTIC)
+ 			.append('(');
+	
+ 		ts.append('\"').append(((ReactorThreadFactory) factory).get()).append("\",");
+	
+ 	ts.append("maxThreads=").append(maxThreads)
+ 	  .append(",maxTaskQueuedPerThread=").append(maxTaskQueuedPerThread == Integer.MAX_VALUE ? "unbounded" : maxTaskQueuedPerThread)
+ 	  .append(",ttl=");
+ 	if (ttlMillis < 1000) {
+ 		ts.append(ttlMillis).append("ms)");
+ 	}
+ 	else {
+ 		ts.append(ttlMillis / 1000).append("s)");
+ 	}
+ 	return ts.toString();
+ }
 
 	/**
 	 * @return a best effort total count of the spinned up executors
