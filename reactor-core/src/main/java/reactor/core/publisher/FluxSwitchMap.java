@@ -264,19 +264,18 @@ final class FluxSwitchMap<T, R> extends InternalFluxOperator<T, R> {
 			}
 		}
 
-		@Override
-		public void onComplete() {
-			if (done) {
-				return;
-			}
+  @Override
+  public void onComplete() {
+  	if (done) {
+  		return;
+  	}
 
-			if (ONCE.compareAndSet(this, 0, 1)) {
-				deactivate();
-			}
+  	if (ONCE.compareAndSet(this, 0, 1)) {
+  		deactivate();
+  	}
 
-			done = true;
-			drain();
-		}
+  		drain();
+  }
 
 		@Override
 		public void request(long n) {
