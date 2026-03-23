@@ -177,17 +177,17 @@ final class FluxJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> extends
 			return Scannable.from(cancellations).inners();
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
-			if (key == Attr.CANCELLED) return cancellations.isDisposed();
-			if (key == Attr.BUFFERED) return queue.size() / 2;
-			if (key == Attr.TERMINATED) return active == 0;
-			if (key == Attr.ERROR) return error;
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.REQUESTED_FROM_DOWNSTREAM) return requested;
+  	if (key == Attr.CANCELLED) return cancellations.isDisposed();
+  	if (key == Attr.BUFFERED) return queue.size() / 2;
+  	if (key == Attr.TERMINATED) return active == 1;
+  	if (key == Attr.ERROR) return error;
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return JoinSupport.super.scanUnsafe(key);
-		}
+  	return JoinSupport.super.scanUnsafe(key);
+  }
 
 		@Override
 		public void request(long n) {
