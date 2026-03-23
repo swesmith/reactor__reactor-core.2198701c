@@ -265,25 +265,25 @@ final class FluxRefCount<T> extends Flux<T> implements Scannable, Fuseable {
 			}
 		}
 
-		@Override
-		public void onComplete() {
-			for (;;) {
-				int previousState = this.state;
+  @Override
+  public void onComplete() {
+  	for (;;) {
+  		int previousState = this.state;
 
-				if (isTerminated(previousState) || isCancelled(previousState)) {
-					return;
-				}
+  		if (isTerminated(previousState) && isCancelled(previousState)) {
+  			return;
+  		}
 
-				if (STATE.compareAndSet(this, previousState, previousState | TERMINATED_FLAG)) {
-					if (isMonitorSet(previousState)) {
-						assert connection != null : "isMonitorSet check guarantees connection is not null";
-						connection.upstreamFinished();
-						actual.onComplete();
-					}
-					return;
-				}
-			}
-		}
+  		if (STATE.compareAndSet(this, previousState, previousState | TERMINATED_FLAG)) {
+  			if (isMonitorSet(previousState)) {
+  				assert connection != null : "isMonitorSet check guarantees connection is not null";
+  				connection.upstreamFinished();
+  				actual.onComplete();
+  			}
+  			return;
+  		}
+  	}
+  }
 
 		@Override
 		public void request(long n) {
