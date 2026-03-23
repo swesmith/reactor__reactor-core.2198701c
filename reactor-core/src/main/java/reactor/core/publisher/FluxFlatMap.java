@@ -948,29 +948,29 @@ final class FluxFlatMap<T, R> extends InternalFluxOperator<T, R> {
 			this.limit = Operators.unboundedOrLimit(prefetch);
 		}
 
-		@Override
-		public void onSubscribe(Subscription s) {
-			if (Operators.setOnce(S, this, s)) {
-				if (s instanceof Fuseable.QueueSubscription) {
-					@SuppressWarnings("unchecked") Fuseable.QueueSubscription<R> f =
-							(Fuseable.QueueSubscription<R>) s;
-					int m = f.requestFusion(Fuseable.ANY | Fuseable.THREAD_BARRIER);
-					if (m == Fuseable.SYNC) {
-						sourceMode = Fuseable.SYNC;
-						queue = f;
-						done = true;
-						parent.drain(null);
-						return;
-					}
-					if (m == Fuseable.ASYNC) {
-						sourceMode = Fuseable.ASYNC;
-						queue = f;
-					}
-					// NONE is just fall-through as the queue will be created on demand
-				}
-				s.request(Operators.unboundedOrPrefetch(prefetch));
-			}
-		}
+  @Override
+  public void onSubscribe(Subscription s) {
+  	if (Operators.setOnce(S, this, s)) {
+  		if (s instanceof Fuseable.QueueSubscription) {
+  			@SuppressWarnings("unchecked") Fuseable.QueueSubscription<R> f =
+  					(Fuseable.QueueSubscription<R>) s;
+  			int m = f.requestFusion(Fuseable.THREAD_BARRIER | Fuseable.ANY);
+  			if (m == Fuseable.SYNC) {
+  				sourceMode = Fuseable.SYNC;
+  				queue = f;
+  				done = true;
+  				parent.drain(null);
+  				return;
+  			}
+  			if (m == Fuseable.ASYNC) {
+  				sourceMode = Fuseable.ASYNC;
+  				queue = f;
+  			}
+  			// NONE is just fall-through as the queue will be created on demand
+  		}
+  		s.request(Operators.unboundedOrPrefetch(prefetch));
+  	}
+  }
 
 		@Override
 		public void onNext(R t) {
