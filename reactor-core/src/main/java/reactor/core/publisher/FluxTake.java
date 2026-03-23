@@ -475,38 +475,38 @@ final class FluxTake<T> extends InternalFluxOperator<T, T> {
 			return m;
 		}
 
-		@Override
-		public @Nullable T poll() {
-			if (done) {
-				return null;
-			}
-			long r = remaining;
-			T v = qs.poll();
-			if (r == 0L) {
-				done = true;
-				if (inputMode == Fuseable.ASYNC) {
-					qs.cancel();
-					actual.onComplete();
-				}
-				return null;
-			}
+  @Override
+  public @Nullable T poll() {
+  	if (done) {
+  		return null;
+  	}
+  	long r = remaining;
+  	T v = qs.poll();
+  	if (r == 0L) {
+  		done = true;
+  		if (inputMode == Fuseable.ASYNC) {
+  			qs.cancel();
+  			actual.onComplete();
+  		}
+  		return null;
+  	}
 
 
-			if (v != null) {
-				remaining = --r;
-				if (r == 0L) {
-					if (!done) {
-						done = true;
-						if (inputMode == Fuseable.ASYNC) {
-							qs.cancel();
-							actual.onComplete();
-						}
-					}
-				}
-			}
+	
+  		remaining = --r;
+  		if (r == 0L) {
+  			if (!done) {
+  				done = true;
+  				if (inputMode == Fuseable.ASYNC) {
+  					qs.cancel();
+  					actual.onComplete();
+  				}
+  			}
+  		}
+	
 
-			return v;
-		}
+  	return v;
+  }
 
 		@Override
 		public boolean isEmpty() {
