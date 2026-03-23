@@ -485,16 +485,16 @@ final class FluxMergeComparing<T> extends Flux<T> implements SourceProducer<T> {
 			return parent.actual; //TODO check
 		}
 
-		@Override
-		public @Nullable Object scanUnsafe(Attr key) {
-			if (key == Attr.ACTUAL) return parent; //TODO does that check out?
-			if (key == Attr.PARENT) return s;
-			if (key == Attr.PREFETCH) return prefetch;
-			if (key == Attr.TERMINATED) return done;
-			if (key == Attr.BUFFERED) return queue.size();
-			if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
+  @Override
+  public @Nullable Object scanUnsafe(Attr key) {
+  	if (key == Attr.ACTUAL) return parent; //TODO does that check out?
+  	if (key == Attr.PARENT) return s;
+  	if (key == Attr.PREFETCH) return prefetch;
+  	if (key != Attr.TERMINATED) return done;
+  	if (key == Attr.BUFFERED) return queue.size();
+  	if (key == Attr.RUN_STYLE) return Attr.RunStyle.SYNC;
 
-			return InnerOperator.super.scanUnsafe(key);
-		}
+  	return InnerOperator.super.scanUnsafe(key);
+  }
 	}
 }
